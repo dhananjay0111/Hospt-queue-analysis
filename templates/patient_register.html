@@ -1,0 +1,399 @@
+{% extends "base.html" %}
+
+{% block title %}Patient Registration - Hospital Queue Management{% endblock %}
+
+{% block extra_css %}
+<style>
+    :root {
+        --primary: #667eea;
+        --success: #48bb78;
+        --danger: #f56565;
+        --warning: #ed8936;
+    }
+
+    @keyframes fadeInDown {
+        from {
+            opacity: 0;
+            transform: translateY(-30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @keyframes slideInUp {
+        from {
+            opacity: 0;
+            transform: translateY(40px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @keyframes slideInLeft {
+        from {
+            opacity: 0;
+            transform: translateX(-40px);
+        }
+        to {
+            opacity: 1;
+            transform: translateX(0);
+        }
+    }
+
+    @keyframes pulse {
+        0%, 100% {
+            transform: scale(1);
+        }
+        50% {
+            transform: scale(1.05);
+        }
+    }
+
+    @keyframes shimmer {
+        0% {
+            background-position: -1000px 0;
+        }
+        100% {
+            background-position: 1000px 0;
+        }
+    }
+
+    .container-custom {
+        animation: fadeInDown 0.6s ease-out;
+    }
+
+    .registration-card {
+        animation: slideInUp 0.8s ease-out;
+        border: none;
+        box-shadow: 0 10px 40px rgba(102, 126, 234, 0.15);
+        border-radius: 20px;
+        overflow: hidden;
+    }
+
+    .card-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+        animation: slideInLeft 0.8s ease-out;
+        padding: 30px !important;
+    }
+
+    .card-header h2 {
+        animation: fadeInDown 1s ease-out;
+    }
+
+    .card-body {
+        padding: 40px;
+        animation: slideInUp 1s ease-out;
+    }
+
+    .form-floating > .form-control {
+        border-radius: 12px;
+        border: 2px solid #e2e8f0;
+        transition: all 0.3s ease;
+        background-color: #f7fafc;
+    }
+
+    .form-floating > .form-control:focus {
+        border-color: var(--primary);
+        background-color: white;
+        box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+        transform: translateY(-2px);
+    }
+
+    .form-floating > label {
+        color: #4a5568;
+        font-weight: 500;
+    }
+
+    .form-group {
+        margin-bottom: 1.5rem;
+        animation: slideInLeft 0.8s ease-out backwards;
+    }
+
+    .form-group:nth-child(1) { animation-delay: 0.1s; }
+    .form-group:nth-child(2) { animation-delay: 0.2s; }
+    .form-group:nth-child(3) { animation-delay: 0.3s; }
+    .form-group:nth-child(4) { animation-delay: 0.4s; }
+    .form-group:nth-child(5) { animation-delay: 0.5s; }
+
+    .form-text {
+        font-size: 0.85rem;
+        color: #718096;
+        margin-top: 0.5rem;
+        animation: fadeInDown 0.6s ease-out;
+    }
+
+    .btn {
+        border-radius: 12px;
+        font-weight: 600;
+        padding: 12px 20px;
+        transition: all 0.3s ease;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .btn-success {
+        background: linear-gradient(135deg, var(--success) 0%, #38a169 100%);
+        border: none;
+    }
+
+    .btn-success:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 25px rgba(72, 187, 120, 0.3);
+    }
+
+    .btn-success:active {
+        transform: translateY(0);
+    }
+
+    .btn-outline-secondary {
+        border: 2px solid #cbd5e0;
+        color: #4a5568;
+        transition: all 0.3s ease;
+    }
+
+    .btn-outline-secondary:hover {
+        background-color: #f7fafc;
+        border-color: var(--primary);
+        color: var(--primary);
+        transform: translateY(-2px);
+    }
+
+    .alert {
+        border: none;
+        border-radius: 12px;
+        padding: 15px 20px;
+        animation: slideInDown 0.5s ease-out;
+        font-weight: 500;
+    }
+
+    .alert-danger {
+        background: linear-gradient(135deg, rgba(245, 101, 101, 0.1) 0%, rgba(200, 55, 55, 0.1) 100%);
+        border-left: 4px solid var(--danger);
+        color: #742a2a;
+    }
+
+    .alert-success {
+        background: linear-gradient(135deg, rgba(72, 187, 120, 0.1) 0%, rgba(48, 140, 89, 0.1) 100%);
+        border-left: 4px solid var(--success);
+        color: #22543d;
+    }
+
+    .btn-close {
+        animation: fadeInDown 0.3s ease-out;
+    }
+
+    .icon-large {
+        animation: pulse 2s ease-in-out infinite;
+    }
+
+    .text-muted {
+        animation: fadeInDown 0.8s ease-out;
+    }
+
+    .info-box {
+        background: linear-gradient(135deg, rgba(102, 126, 234, 0.05) 0%, rgba(118, 75, 162, 0.05) 100%);
+        border: 2px solid rgba(102, 126, 234, 0.2);
+        border-radius: 12px;
+        padding: 20px;
+        margin-top: 20px;
+        animation: slideInUp 1s ease-out;
+    }
+
+    .info-box small {
+        color: #4a5568;
+        line-height: 1.8;
+    }
+
+    .info-box a {
+        color: var(--primary);
+        font-weight: 600;
+        text-decoration: none;
+        transition: all 0.3s ease;
+    }
+
+    .info-box a:hover {
+        text-decoration: underline;
+        transform: translateX(3px);
+        display: inline-block;
+    }
+
+    .validation-icon {
+        opacity: 0;
+        transition: opacity 0.3s ease;
+        font-size: 0.8rem;
+    }
+
+    .form-control.is-valid ~ .validation-icon {
+        opacity: 1;
+        color: var(--success);
+    }
+
+    .form-control.is-invalid ~ .validation-icon {
+        opacity: 1;
+        color: var(--danger);
+    }
+
+    @media (max-width: 768px) {
+        .card-body {
+            padding: 25px;
+        }
+
+        .card-header {
+            padding: 20px !important;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-custom">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card registration-card">
+                <div class="card-header text-white text-center">
+                    <i class="bi bi-person-plus icon-large" style="font-size: 3rem;"></i>
+                    <h2 class="mt-3 mb-0">Create Patient Account</h2>
+                    <p class="mb-0 mt-2" style="font-size: 0.95rem; opacity: 0.9;">Register to view your medical history and reports</p>
+                </div>
+                
+                <div class="card-body">
+                    {% with messages = get_flashed_messages(with_categories=true) %}
+                        {% if messages %}
+                            {% for category, message in messages %}
+                            <div class="alert alert-{{ 'danger' if category == 'danger' else 'success' }} alert-dismissible fade show" role="alert">
+                                {{ message }}
+                                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                            </div>
+                            {% endfor %}
+                        {% endif %}
+                    {% endwith %}
+                    
+                    <form method="POST" action="{{ url_for('patient_register') }}" id="registrationForm">
+                        <div class="form-group">
+                            <div class="form-floating">
+                                <input type="text" class="form-control" id="full_name" name="full_name" 
+                                       placeholder="John Doe" required pattern="[a-zA-Z\s]{3,}">
+                                <label for="full_name"><i class="bi bi-person"></i> Full Name</label>
+                                <span class="validation-icon">✓</span>
+                            </div>
+                            <small class="form-text">Only letters and spaces (minimum 3 characters)</small>
+                        </div>
+
+                        <div class="form-group">
+                            <div class="form-floating">
+                                <input type="email" class="form-control" id="email" name="email" 
+                                       placeholder="patient@example.com" required>
+                                <label for="email"><i class="bi bi-envelope"></i> Email Address</label>
+                                <span class="validation-icon">✓</span>
+                            </div>
+                            <small class="form-text">We'll never share your email with anyone</small>
+                        </div>
+
+                        <div class="form-group">
+                            <div class="form-floating">
+                                <input type="tel" class="form-control" id="phone_number" name="phone_number" 
+                                       placeholder="+1 (555) 123-4567" required pattern="[0-9\s\-\+\(\)]{10,}">
+                                <label for="phone_number"><i class="bi bi-telephone"></i> Phone Number</label>
+                                <span class="validation-icon">✓</span>
+                            </div>
+                            <small class="form-text">Used for consultation notifications (minimum 10 digits)</small>
+                        </div>
+                        
+                        <div class="form-group">
+                            <div class="form-floating">
+                                <input type="password" class="form-control" id="password" name="password" 
+                                       placeholder="Password123" minlength="6" maxlength="50" required>
+                                <label for="password"><i class="bi bi-lock"></i> Password</label>
+                                <span class="validation-icon">✓</span>
+                            </div>
+                            <small class="form-text">At least 6 characters (letters, numbers, symbols)</small>
+                        </div>
+
+                        <div class="form-group">
+                            <div class="form-floating">
+                                <input type="password" class="form-control" id="confirm_password" name="confirm_password" 
+                                       placeholder="Password123" minlength="6" maxlength="50" required>
+                                <label for="confirm_password"><i class="bi bi-lock-fill"></i> Confirm Password</label>
+                                <span class="validation-icon">✓</span>
+                            </div>
+                            <small class="form-text">Must match your password above</small>
+                        </div>
+                        
+                        <div class="d-grid gap-2 mt-4">
+                            <button type="submit" class="btn btn-success btn-lg">
+                                <i class="bi bi-check-circle"></i> Create Account & Register
+                            </button>
+                            <a href="{{ url_for('login') }}" class="btn btn-outline-secondary">
+                                <i class="bi bi-arrow-left"></i> Back to Login
+                            </a>
+                        </div>
+                    </form>
+
+                    <div class="info-box">
+                        <small>
+                            <strong>Already have an account?</strong><br>
+                            <a href="{{ url_for('login') }}">Click here to login to your profile</a>
+                        </small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Real-time form validation
+const form = document.getElementById('registrationForm');
+const inputs = form.querySelectorAll('.form-control');
+
+function validateInput(input) {
+    let isValid = false;
+    
+    if (input.id === 'email') {
+        const emailPattern = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+        isValid = emailPattern.test(input.value);
+    } else if (input.id === 'phone_number') {
+        const phoneClean = input.value.replace(/\D/g, '');
+        isValid = phoneClean.length >= 10;
+    } else if (input.id === 'full_name') {
+        isValid = input.value.trim().length >= 3 && /^[a-zA-Z\s]+$/.test(input.value);
+    } else if (input.id === 'password') {
+        isValid = input.value.length >= 6;
+    } else if (input.id === 'confirm_password') {
+        const password = document.getElementById('password').value;
+        isValid = input.value === password && input.value.length >= 6;
+    }
+    
+    if (input.value.length > 0) {
+        input.classList.toggle('is-valid', isValid);
+        input.classList.toggle('is-invalid', !isValid);
+    } else {
+        input.classList.remove('is-valid', 'is-invalid');
+    }
+}
+
+inputs.forEach(input => {
+    input.addEventListener('blur', () => validateInput(input));
+    input.addEventListener('input', () => validateInput(input));
+});
+
+// Form submission validation
+form.addEventListener('submit', function(e) {
+    let isFormValid = true;
+    inputs.forEach(input => {
+        validateInput(input);
+        if (input.classList.contains('is-invalid')) {
+            isFormValid = false;
+        }
+    });
+    
+    if (!isFormValid) {
+        e.preventDefault();
+    }
+});
+</script>
+{% endblock %}

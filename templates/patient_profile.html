@@ -1,0 +1,166 @@
+{% extends "base.html" %}
+
+{% block title %}Patient Profile - Hospital Queue Management{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-md-12">
+            <a href="{{ url_for('patient_dashboard') }}" class="btn btn-outline-secondary mb-3">
+                <i class="bi bi-arrow-left"></i> Back to Dashboard
+            </a>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-3">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0"><i class="bi bi-person-circle"></i> Profile Information</h5>
+                </div>
+                <div class="card-body">
+                    {% if patient_info %}
+                        <p><strong>Full Name:</strong><br>{{ patient_info.full_name }}</p>
+                        <p><strong>Email:</strong><br>{{ patient_info.email }}</p>
+                        <p><strong>Phone:</strong><br>{{ patient_info.phone_number }}</p>
+                        <p><strong>Member Since:</strong><br>
+                            {{ patient_info.created_at.strftime('%B %d, %Y') if patient_info.created_at.__class__.__name__ == 'datetime' else patient_info.created_at }}
+                        </p>
+                        <hr>
+                        <a href="{{ url_for('register') }}" class="btn btn-success btn-sm w-100">
+                            <i class="bi bi-plus-circle"></i> Schedule New Consultation
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-9">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0"><i class="bi bi-file-medical-alt"></i> Complete Medical History</h4>
+                </div>
+                <div class="card-body">
+                    {% if all_visits %}
+                        <div class="accordion" id="accordionVisits">
+                            {% for visit in all_visits %}
+                            <div class="accordion-item">
+                                <h2 class="accordion-header" id="heading{{ visit.id }}">
+                                    <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#collapse{{ visit.id }}">
+                                        <strong>
+                                            {% if visit.visit_date %}
+                                                {{ visit.visit_date.strftime('%B %d, %Y') if visit.visit_date.__class__.__name__ == 'datetime' else visit.visit_date }}
+                                            {% endif %}
+                                        </strong>
+                                        - {{ visit.department }}
+                                        {% if visit.status == 'Completed' %}
+                                            <span class="badge bg-success ms-2"><i class="bi bi-check-circle"></i> Completed</span>
+                                        {% elif visit.status == 'In Consultation' %}
+                                            <span class="badge bg-warning ms-2"><i class="bi bi-clock"></i> In Progress</span>
+                                        {% else %}
+                                            <span class="badge bg-secondary ms-2">{{ visit.status }}</span>
+                                        {% endif %}
+                                    </button>
+                                </h2>
+                                <div id="collapse{{ visit.id }}" class="accordion-collapse collapse" data-bs-parent="#accordionVisits">
+                                    <div class="accordion-body">
+                                        <div class="row">
+                                            <div class="col-md-6">
+                                                <h6 class="mt-3">Visit Details</h6>
+                                                <p><strong>Date:</strong> 
+                                                    {% if visit.visit_date %}
+                                                        {{ visit.visit_date.strftime('%Y-%m-%d %H:%M') if visit.visit_date.__class__.__name__ == 'datetime' else visit.visit_date }}
+                                                    {% endif %}
+                                                </p>
+                                                <p><strong>Department:</strong> <span class="badge bg-info">{{ visit.department }}</span></p>
+                                                <p><strong>Status:</strong> 
+                                                    {% if visit.status == 'Completed' %}
+                                                        <span class="badge bg-success">Completed</span>
+                                                    {% else %}
+                                                        <span class="badge bg-secondary">{{ visit.status }}</span>
+                                                    {% endif %}
+                                                </p>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <h6 class="mt-3">Symptoms</h6>
+                                                <p class="text-muted">{{ visit.symptoms }}</p>
+                                            </div>
+                                        </div>
+
+                                        {% if visit.report %}
+                                        <hr>
+                                        <div class="report-section">
+                                            <h6 class="text-success"><i class="bi bi-clipboard-check"></i> Doctor's Report</h6>
+                                            <div class="alert alert-light border">
+                                                {{ visit.report }}
+                                            </div>
+                                            <button type="button" class="btn btn-sm btn-primary" onclick="printVisitReport('{{ visit.id }}', '{{ visit.visit_date }}', '{{ visit.department }}')">
+                                                <i class="bi bi-printer"></i> Print Report
+                                            </button>
+                                        </div>
+                                        {% else %}
+                                        <hr>
+                                        <div class="alert alert-warning" role="alert">
+                                            <i class="bi bi-hourglass-split"></i> Doctor's report is pending
+                                        </div>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <div class="alert alert-info">
+                            <i class="bi bi-info-circle"></i> You haven't had any consultations yet. 
+                            <a href="{{ url_for('register') }}">Schedule your first consultation</a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function printVisitReport(visitId, visitDate, department) {
+    const printWindow = window.open('', 'PRINT', 'height=600,width=800');
+    const reportContent = document.querySelector(`#collapse${visitId} .report-section`).innerHTML;
+    
+    printWindow.document.write(`
+        <html>
+            <head>
+                <title>Medical Report</title>
+                <style>
+                    body { font-family: Arial, sans-serif; margin: 20px; }
+                    .header { text-align: center; margin-bottom: 20px; border-bottom: 2px solid #333; padding-bottom: 10px; }
+                    .header h2 { margin: 0; color: #333; }
+                    .detail { margin: 10px 0; }
+                    .detail strong { display: inline-block; width: 120px; }
+                </style>
+            </head>
+            <body>
+                <div class="header">
+                    <h2>Hospital Queue System</h2>
+                    <h4>Medical Report</h4>
+                </div>
+                <div class="detail">
+                    <strong>Department:</strong> ${department}
+                </div>
+                <div class="detail">
+                    <strong>Date:</strong> ${visitDate}
+                </div>
+                <hr>
+                <h5>Doctor's Report:</h5>
+                ${reportContent}
+                <hr>
+                <p style="text-align: center; margin-top: 40px; color: #666; font-size: 12px;">
+                    This is an electronically generated document. For official records, contact the hospital.
+                </p>
+            </body>
+        </html>
+    `);
+    printWindow.document.close();
+    printWindow.print();
+}
+</script>
+{% endblock %}

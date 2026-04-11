@@ -1,0 +1,391 @@
+{% extends "base.html" %}
+
+{% block title %}Login - Hospital Queue Management{% endblock %}
+
+{% block extra_css %}
+<style>
+    :root {
+        --primary: #667eea;
+        --secondary: #764ba2;
+        --success: #48bb78;
+        --danger: #f56565;
+    }
+
+    @keyframes fadeInDown {
+        from {
+            opacity: 0;
+            transform: translateY(-40px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @keyframes slideInUp {
+        from {
+            opacity: 0;
+            transform: translateY(60px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @keyframes pulse {
+        0%, 100% {
+            transform: scale(1);
+        }
+        50% {
+            transform: scale(1.1);
+        }
+    }
+
+    @keyframes rotate {
+        from {
+            transform: rotate(0deg);
+        }
+        to {
+            transform: rotate(360deg);
+        }
+    }
+
+    .container-custom {
+        animation: fadeInDown 0.8s ease-out;
+    }
+
+    .login-card {
+        animation: slideInUp 0.8s ease-out;
+        border: none;
+        box-shadow: 0 20px 60px rgba(102, 126, 234, 0.2);
+        border-radius: 25px;
+        overflow: hidden;
+        backdrop-filter: blur(10px);
+    }
+
+    .card-header {
+        background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+        animation: fadeInDown 1s ease-out;
+        text-align: center;
+        padding: 40px 20px !important;
+    }
+
+    .card-header i {
+        animation: pulse 2s ease-in-out infinite;
+    }
+
+    .card-header h3 {
+        animation: slideInUp 0.8s ease-out 0.2s backwards;
+    }
+
+    .card-header p {
+        animation: slideInUp 0.8s ease-out 0.3s backwards;
+    }
+
+    .card-body {
+        padding: 40px;
+        animation: slideInUp 1.2s ease-out;
+    }
+
+    .alert {
+        border-radius: 15px;
+        border: none;
+        padding: 15px 20px;
+        animation: slideInDown 0.5s ease-out;
+        font-weight: 500;
+        margin-bottom: 20px;
+    }
+
+    .alert-danger {
+        background: linear-gradient(135deg, rgba(245, 101, 101, 0.1) 0%, rgba(200, 55, 55, 0.1) 100%);
+        border-left: 4px solid var(--danger);
+    }
+
+    .form-select, .form-control {
+        border-radius: 15px;
+        border: 2px solid #e2e8f0;
+        padding: 12px 16px;
+        font-weight: 500;
+        transition: all 0.3s ease;
+        background-color: #f7fafc;
+    }
+
+    .form-select:focus, .form-control:focus {
+        border-color: var(--primary);
+        background-color: white;
+        box-shadow: 0 0 0 0.3rem rgba(102, 126, 234, 0.25);
+        transform: translateY(-2px);
+    }
+
+    .form-label {
+        font-weight: 600;
+        color: #2d3748;
+        margin-bottom: 8px;
+        animation: fadeInDown 0.6s ease-out;
+    }
+
+    .mb-3 {
+        animation: slideInUp 0.8s ease-out backwards;
+    }
+
+    .mb-3:nth-child(1) { animation-delay: 0.1s; }
+    .mb-3:nth-child(2) { animation-delay: 0.2s; }
+    .mb-3:nth-child(3) { animation-delay: 0.3s; }
+
+    .btn-primary {
+        background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+        border: none;
+        border-radius: 15px;
+        padding: 14px 28px;
+        font-weight: 600;
+        font-size: 1.05rem;
+        transition: all 0.3s ease;
+        position: relative;
+        overflow: hidden;
+        box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);
+    }
+
+    .btn-primary:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 15px 40px rgba(102, 126, 234, 0.4);
+    }
+
+    .btn-primary:active {
+        transform: translateY(-1px);
+    }
+
+    .btn-success, .btn-outline-info {
+        border-radius: 15px;
+        padding: 12px 24px;
+        font-weight: 600;
+        transition: all 0.3s ease;
+    }
+
+    .btn-success {
+        background: linear-gradient(135deg, var(--success) 0%, #38a169 100%);
+        border: none;
+    }
+
+    .btn-success:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 25px rgba(72, 187, 120, 0.3);
+    }
+
+    .btn-outline-info {
+        border: 2px solid #4299e1;
+        color: #4299e1;
+    }
+
+    .btn-outline-info:hover {
+        background-color: #ebf8ff;
+        transform: translateY(-2px);
+    }
+
+    .text-muted {
+        color: #718096;
+        font-size: 0.9rem;
+    }
+
+    .alert-info {
+        background: linear-gradient(135deg, rgba(66, 153, 225, 0.1) 0%, rgba(49, 130, 206, 0.1) 100%);
+        border: 2px solid rgba(66, 153, 225, 0.2);
+        border-radius: 15px;
+        padding: 15px 20px;
+        animation: slideInUp 1s ease-out;
+    }
+
+    .alert-info code {
+        background-color: rgba(0, 0, 0, 0.1);
+        padding: 2px 8px;
+        border-radius: 5px;
+        font-weight: 600;
+    }
+
+    .divider {
+        height: 2px;
+        background: linear-gradient(90deg, transparent, #cbd5e0, transparent);
+        margin: 25px 0;
+        animation: slideInUp 0.8s ease-out;
+    }
+
+    .text-center {
+        animation: slideInUp 1s ease-out;
+    }
+
+    .text-center p {
+        color: #4a5568;
+        font-weight: 500;
+    }
+
+    .text-center a {
+        color: var(--primary);
+        text-decoration: none;
+        font-weight: 600;
+        transition: all 0.3s ease;
+    }
+
+    .text-center a:hover {
+        text-decoration: underline;
+        transform: translateX(3px);
+        display: inline-block;
+    }
+
+    hr {
+        border-color: #e2e8f0;
+        margin: 20px 0;
+    }
+
+    @media (max-width: 768px) {
+        .card-body {
+            padding: 25px;
+        }
+
+        .card-header {
+            padding: 25px 15px !important;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-custom">
+    <div class="row justify-content-center">
+        <div class="col-md-5">
+            <div class="card login-card">
+                <div class="card-header text-white">
+                    <i class="bi bi-person-badge" style="font-size: 3.5rem;"></i>
+                    <h3 class="mt-3 mb-0">Hospital Queue System</h3>
+                    <p class="text-white mt-2 mb-0" style="opacity: 0.95;">Doctor and Patient Login</p>
+                </div>
+                
+                <div class="card-body">
+                    {% if error %}
+                    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                        <i class="bi bi-exclamation-triangle"></i> {{ error }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                    {% endif %}
+                    
+                    <form method="POST" action="{{ url_for('login') }}" id="loginForm">
+                        <div class="mb-3">
+                            <label for="user_type" class="form-label">Login As:</label>
+                            <select class="form-select" id="user_type" name="user_type" required onchange="updateForm()">
+                                <option value="">-- Select User Type --</option>
+                                <option value="doctor">👨‍⚕️ Doctor</option>
+                                <option value="patient">🧑‍🦰 Patient</option>
+                            </select>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="username_or_email" class="form-label" id="label_username">Username/Email:</label>
+                            <input type="text" class="form-control" id="username_or_email" name="username_or_email" 
+                                   placeholder="Enter your credentials" required>
+                            <small class="text-muted" id="help_text"></small>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="password" class="form-label">Password</label>
+                            <input type="password" class="form-control" id="password" name="password" required>
+                        </div>
+                        
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-primary btn-lg">
+                                <i class="bi bi-box-arrow-in-right"></i> Login
+                            </button>
+                        </div>
+                    </form>
+
+                    <div class="alert alert-info mt-4">
+                        <small>
+                            <strong id="info_title">Doctor Credentials:</strong><br>
+                            <span id="info_content">
+                                Username: <code>doctor_cardio</code><br>
+                                Password: <code>doctor123</code>
+                            </span>
+                        </small>
+                    </div>
+
+                    <div class="divider"></div>
+
+                    <div class="text-center">
+                        <p class="mb-2"><strong>New to the hospital?</strong></p>
+                        <a href="{{ url_for('register') }}" class="btn btn-success btn-sm">
+                            <i class="bi bi-pencil-square"></i> Quick Registration
+                        </a>
+                    </div>
+
+                    <div class="text-center mt-3">
+                        <a href="{{ url_for('queue') }}" class="btn btn-outline-info btn-sm">
+                            <i class="bi bi-list-task"></i> View Public Queue
+                        </a>
+                    </div>
+
+                    <div class="text-center mt-3">
+                        <p class="mb-2" style="font-size: 12px; color: #666;">Admin Access:</p>
+                        <a href="{{ url_for('admin_login') }}" class="btn btn-outline-danger btn-sm">
+                            <i class="bi bi-shield-lock"></i> Admin Portal
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function updateForm() {
+    const userType = document.getElementById('user_type').value;
+    const input = document.getElementById('username_or_email');
+    const helpText = document.getElementById('help_text');
+    const infoTitle = document.getElementById('info_title');
+    const infoContent = document.getElementById('info_content');
+    
+    if (userType === 'doctor') {
+        document.getElementById('label_username').textContent = 'Email or Username:';
+        input.placeholder = 'e.g., dj@hospital.com or doctor_cardio';
+        helpText.textContent = '👨‍⚕️ Use email or username created by admin';
+        infoTitle.textContent = 'Demo Doctor Credentials:';
+        infoContent.innerHTML = 'Email: <code>dj@hospital.com</code><br>Username: <code>dj</code><br>Password: <code>DJ1234567</code><br><br>OR<br><br>Username: <code>doctor_cardio</code><br>Password: <code>doctor123</code>';
+        input.focus();
+    } else if (userType === 'patient') {
+        document.getElementById('label_username').textContent = 'Email:';
+        input.placeholder = 'e.g., patient@email.com';
+        helpText.textContent = '👤 Use your registered email address';
+        infoTitle.textContent = 'New Patient?';
+        infoContent.innerHTML = 'Create an account first by clicking the button below';
+        input.focus();
+    } else {
+        document.getElementById('label_username').textContent = 'Username/Email:';
+        input.placeholder = 'Enter your credentials';
+        helpText.textContent = '';
+        infoTitle.textContent = 'Select user type above';
+        infoContent.innerHTML = 'Doctor or Patient?';
+    }
+}
+
+// Add loading animation to form submission
+document.getElementById('loginForm').addEventListener('submit', function() {
+    const btn = this.querySelector('button[type="submit"]');
+    btn.innerHTML = '<i class="bi bi-arrow-repeat" style="animation: spin 1s linear infinite;"></i> Logging in...';
+    btn.disabled = true;
+});
+
+// CSS for spinning animation
+const style = document.createElement('style');
+style.textContent = `
+    @keyframes spin {
+        0% { transform: rotate(0deg); }
+        100% { transform: rotate(360deg); }
+    }
+`;
+document.head.appendChild(style);
+</script>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+
+

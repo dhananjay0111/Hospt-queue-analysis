@@ -1,0 +1,387 @@
+{% extends "base.html" %}
+
+{% block title %}Doctor Dashboard - Hospital Queue Management{% endblock %}
+
+{% block extra_css %}
+<style>
+    :root {
+        --primary: #667eea;
+        --secondary: #764ba2;
+        --success: #48bb78;
+        --warning: #ed8936;
+        --info: #4299e1;
+    }
+
+    @keyframes fadeIn {
+        from { opacity: 0; }
+        to { opacity: 1; }
+    }
+
+    @keyframes slideInDown {
+        from {
+            opacity: 0;
+            transform: translateY(-40px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @keyframes slideInUp {
+        from {
+            opacity: 0;
+            transform: translateY(40px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @keyframes slideInLeft {
+        from {
+            opacity: 0;
+            transform: translateX(-40px);
+        }
+        to {
+            opacity: 1;
+            transform: translateX(0);
+        }
+    }
+
+    @keyframes slideInRight {
+        from {
+            opacity: 0;
+            transform: translateX(40px);
+        }
+        to {
+            opacity: 1;
+            transform: translateX(0);
+        }
+    }
+
+    @keyframes pulse {
+        0%, 100% {
+            transform: scale(1);
+        }
+        50% {
+            transform: scale(1.05);
+        }
+    }
+
+    @keyframes countUp {
+        from {
+            transform: translateY(30px);
+            opacity: 0;
+        }
+        to {
+            transform: translateY(0);
+            opacity: 1;
+        }
+    }
+
+    .container-custom {
+        animation: fadeIn 0.6s ease-out;
+    }
+
+    h2 {
+        animation: slideInDown 0.8s ease-out;
+        font-weight: 700;
+    }
+
+    .badge {
+        animation: slideInRight 0.8s ease-out 0.1s backwards;
+    }
+
+    .alert {
+        animation: slideInUp 0.5s ease-out;
+        border: none;
+        border-radius: 15px;
+    }
+
+    .stat-card {
+        background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+        color: white;
+        border-radius: 20px;
+        padding: 30px;
+        margin-bottom: 20px;
+        box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);
+        animation: slideInUp 0.8s ease-out;
+        transition: all 0.3s ease;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .stat-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+        animation: slide 3s infinite;
+    }
+
+    @keyframes slide {
+        0% { left: -100%; }
+        100% { left: 100%; }
+    }
+
+    .stat-card:nth-child(1) { animation-delay: 0.1s; }
+    .stat-card:nth-child(2) { animation-delay: 0.2s; }
+
+    .stat-card h5 {
+        font-weight: 600;
+        margin-bottom: 15px;
+    }
+
+    .stat-card .display-4 {
+        font-weight: 700;
+        animation: countUp 1s ease-out 0.5s backwards;
+    }
+
+    .patient-card {
+        border: 2px solid #e2e8f0;
+        border-radius: 15px;
+        padding: 25px;
+        margin-bottom: 25px;
+        transition: all 0.3s ease;
+        animation: slideInUp 0.8s ease-out;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+    }
+
+    .patient-card:hover {
+        border-color: var(--primary);
+        box-shadow: 0 15px 40px rgba(102, 126, 234, 0.2);
+        transform: translateY(-5px);
+    }
+
+    .patient-card.current {
+        border-color: var(--info);
+        background: linear-gradient(135deg, rgba(66, 153, 225, 0.05) 0%, rgba(49, 130, 206, 0.05) 100%);
+        border-width: 3px;
+    }
+
+    .patient-card h4 {
+        font-weight: 700;
+        margin-bottom: 15px;
+        animation: slideInLeft 0.8s ease-out;
+    }
+
+    .patient-card .row {
+        animation: slideInUp 0.8s ease-out 0.1s backwards;
+    }
+
+    .patient-card .badge {
+        animation: slideInRight 0.6s ease-out;
+    }
+
+    .btn {
+        border-radius: 12px;
+        font-weight: 600;
+        padding: 12px 24px;
+        transition: all 0.3s ease;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .btn-success {
+        background: linear-gradient(135deg, var(--success) 0%, #38a169 100%);
+        border: none;
+        box-shadow: 0 10px 25px rgba(72, 187, 120, 0.3);
+    }
+
+    .btn-success:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 15px 35px rgba(72, 187, 120, 0.4);
+    }
+
+    .btn-primary {
+        background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+        border: none;
+        box-shadow: 0 10px 25px rgba(102, 126, 234, 0.3);
+    }
+
+    .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 15px 35px rgba(102, 126, 234, 0.4);
+    }
+
+    .btn-info {
+        background: linear-gradient(135deg, var(--info) 0%, #3182ce 100%);
+        border: none;
+        color: white;
+    }
+
+    .btn-info:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 25px rgba(66, 153, 225, 0.3);
+        color: white;
+    }
+
+    .btn-outline-primary {
+        border: 2px solid var(--primary);
+        color: var(--primary);
+    }
+
+    .btn-outline-primary:hover {
+        background-color: var(--primary);
+        color: white;
+        transform: translateY(-2px);
+    }
+
+    .alert-info {
+        background: linear-gradient(135deg, rgba(66, 153, 225, 0.1) 0%, rgba(49, 130, 206, 0.1) 100%);
+        border: 2px solid rgba(66, 153, 225, 0.2);
+        border-radius: 15px;
+        animation: slideInUp 0.8s ease-out;
+    }
+
+    .text-center {
+        animation: slideInUp 1.2s ease-out;
+    }
+
+    p {
+        animation: fadeIn 0.8s ease-out;
+    }
+
+    @media (max-width: 768px) {
+        .patient-card {
+            padding: 15px;
+        }
+
+        .stat-card {
+            padding: 20px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-custom">
+    <h2 class="mb-4">
+        <i class="bi bi-speedometer2"></i> Doctor Dashboard
+        <span class="badge bg-secondary ms-2">👨‍⚕️ Welcome, {{ session.username }}</span>
+    </h2>
+    
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+    
+    <!-- Statistics Cards -->
+    <div class="row mb-4">
+        <div class="col-md-6">
+            <div class="stat-card">
+                <h5><i class="bi bi-people"></i> Patients Waiting</h5>
+                <h2 class="display-4">{{ total_waiting }}</h2>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="stat-card">
+                <h5><i class="bi bi-calendar-day"></i> Total Today</h5>
+                <h2 class="display-4">{{ total_today }}</h2>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Current Patient in Consultation -->
+    {% if current_patient %}
+    <div class="patient-card current">
+        <h4 class="mb-3">
+            <i class="bi bi-person-check-fill text-primary"></i> 
+            Currently Consulting
+        </h4>
+        <div class="row">
+            <div class="col-md-6">
+                <p><strong>Token:</strong> <span class="badge bg-primary fs-6">{{ current_patient.token_no }}</span></p>
+                <p><strong>Name:</strong> {{ current_patient.name }}</p>
+                <p><strong>Department:</strong> {{ current_patient.department }}</p>
+            </div>
+            <div class="col-md-6">
+                <p><strong>Symptoms:</strong> {{ current_patient.symptoms }}</p>
+                <p><strong>Time In:</strong> 
+                    {% if current_patient.time_in %}
+                        {% if current_patient.time_in is string %}
+                            {{ current_patient.time_in }}
+                        {% else %}
+                            {{ current_patient.time_in.strftime('%Y-%m-%d %H:%M:%S') }}
+                        {% endif %}
+                    {% else %}
+                        N/A
+                    {% endif %}
+                </p>
+            </div>
+        </div>
+        <div class="mt-3">
+            <a href="{{ url_for('patient_detail', patient_id=current_patient.id) }}" class="btn btn-info me-2">
+                <i class="bi bi-file-earmark-medical"></i> Add Report
+            </a>
+            <form method="POST" action="{{ url_for('complete_patient', patient_id=current_patient.id) }}" style="display: inline;">
+                <button type="submit" class="btn btn-success">
+                    <i class="bi bi-check-circle"></i> Mark as Completed
+                </button>
+            </form>
+        </div>
+    </div>
+    {% endif %}
+    
+    <!-- Next Patient -->
+    {% if next_patient %}
+    <div class="patient-card">
+        <h4 class="mb-3">
+            <i class="bi bi-person-waiting text-warning"></i> 
+            Next Patient
+        </h4>
+        <div class="row">
+            <div class="col-md-6">
+                <p><strong>Token:</strong> <span class="badge bg-warning text-dark fs-6">{{ next_patient.token_no }}</span></p>
+                <p><strong>Name:</strong> {{ next_patient.name }}</p>
+                <p><strong>Department:</strong> {{ next_patient.department }}</p>
+            </div>
+            <div class="col-md-6">
+                <p><strong>Symptoms:</strong> {{ next_patient.symptoms }}</p>
+                <p><strong>Time In:</strong> 
+                    {% if next_patient.time_in %}
+                        {% if next_patient.time_in is string %}
+                            {{ next_patient.time_in }}
+                        {% else %}
+                            {{ next_patient.time_in.strftime('%Y-%m-%d %H:%M:%S') }}
+                        {% endif %}
+                    {% else %}
+                        N/A
+                    {% endif %}
+                </p>
+            </div>
+        </div>
+        <form method="POST" action="{{ url_for('next_patient') }}" class="mt-3">
+            <button type="submit" class="btn btn-primary btn-lg">
+                <i class="bi bi-arrow-right-circle"></i> Call Next Patient
+            </button>
+        </form>
+    </div>
+    {% else %}
+    <div class="alert alert-info">
+        <i class="bi bi-info-circle"></i> 
+        No patients waiting in queue.
+    </div>
+    {% endif %}
+    
+    <!-- View Queue Link -->
+    <div class="text-center mt-4">
+        <a href="{{ url_for('queue') }}" class="btn btn-outline-primary">
+            <i class="bi bi-list-ul"></i> View Full Queue
+        </a>
+    </div>
+</div>
+{% endblock %}
+
+

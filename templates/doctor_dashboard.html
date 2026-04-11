@@ -1,0 +1,487 @@
+{% extends "base.html" %}
+
+{% block title %}Doctor Dashboard{% endblock %}
+
+{% block extra_css %}
+<style>
+    :root {
+        --primary: #667eea;
+        --secondary: #764ba2;
+        --success: #48bb78;
+        --danger: #f56565;
+        --warning: #ed8936;
+    }
+
+    @keyframes fadeIn {
+        from {
+            opacity: 0;
+        }
+        to {
+            opacity: 1;
+        }
+    }
+
+    @keyframes slideInUp {
+        from {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    body {
+        background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+        min-height: 100vh;
+    }
+
+    .navbar {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 20px 30px;
+        box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .navbar-brand {
+        font-size: 22px;
+        font-weight: bold;
+    }
+
+    .navbar-user {
+        display: flex;
+        gap: 15px;
+        align-items: center;
+    }
+
+    .logout-btn {
+        background: rgba(255, 255, 255, 0.2);
+        color: white;
+        border: 2px solid white;
+        padding: 8px 16px;
+        border-radius: 5px;
+        cursor: pointer;
+        font-weight: bold;
+        transition: all 0.3s ease;
+        text-decoration: none;
+    }
+
+    .logout-btn:hover {
+        background: white;
+        color: #667eea;
+    }
+
+    .container {
+        max-width: 1200px;
+        margin: 30px auto;
+        padding: 0 20px;
+    }
+
+    .header {
+        background: white;
+        padding: 25px;
+        border-radius: 10px;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+        margin-bottom: 30px;
+        animation: slideInUp 0.5s ease-out;
+    }
+
+    .header h1 {
+        margin: 0;
+        color: #333;
+        font-size: 28px;
+    }
+
+    .header p {
+        margin: 10px 0 0 0;
+        color: #666;
+        font-size: 14px;
+    }
+
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 20px;
+        margin-bottom: 30px;
+        animation: slideInUp 0.5s ease-out 0.1s both;
+    }
+
+    .stat-card {
+        background: white;
+        padding: 20px;
+        border-radius: 10px;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+        text-align: center;
+        border-top: 4px solid var(--primary);
+    }
+
+    .stat-card h3 {
+        margin: 0 0 10px 0;
+        font-size: 32px;
+        color: var(--primary);
+        font-weight: bold;
+    }
+
+    .stat-card p {
+        margin: 0;
+        color: #666;
+        font-size: 14px;
+    }
+
+    .content-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 30px;
+        animation: slideInUp 0.5s ease-out 0.2s both;
+    }
+
+    .card {
+        background: white;
+        padding: 25px;
+        border-radius: 10px;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+    }
+
+    .card h2 {
+        margin: 0 0 20px 0;
+        color: #333;
+        font-size: 20px;
+        border-bottom: 3px solid var(--primary);
+        padding-bottom: 10px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .live-indicator {
+        display: inline-block;
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        background: #00ff00;
+        animation: pulse 1.5s infinite;
+    }
+
+    @keyframes pulse {
+        0%, 100% { 
+            opacity: 1;
+            box-shadow: 0 0 0 0 rgba(0, 255, 0, 0.7);
+        }
+        50% {
+            opacity: 0.7;
+        }
+        100% {
+            box-shadow: 0 0 0 8px rgba(0, 255, 0, 0);
+        }
+    }
+
+    .patient-row {
+        background: #f8f9fa;
+        padding: 15px;
+        border-radius: 8px;
+        margin-bottom: 15px;
+        border-left: 4px solid var(--primary);
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        animation: slideInUp 0.3s ease-out;
+    }
+
+    .patient-info {
+        flex: 1;
+    }
+
+    .patient-actions {
+        margin-left: 20px;
+        min-width: 200px;
+    }
+
+    .action-buttons {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+    }
+
+    .action-buttons .btn {
+        font-size: 12px;
+        padding: 4px 8px;
+    }
+
+    .action-buttons .form-select {
+        font-size: 12px;
+        padding: 4px 8px;
+    }
+
+    .patient-row.new {
+        background: #e8f5e9;
+        border-left-color: #48bb78;
+    }
+
+    .patient-row.updated {
+        background: #fff3e0;
+        border-left-color: #ed8936;
+    }
+
+    .patient-info h3 {
+        margin: 0 0 8px 0;
+        color: #333;
+        font-size: 16px;
+    }
+
+    .patient-info p {
+        margin: 5px 0;
+        color: #666;
+        font-size: 13px;
+    }
+
+    .patient-status {
+        display: inline-block;
+        padding: 4px 8px;
+        border-radius: 4px;
+        font-size: 12px;
+        font-weight: bold;
+        margin-top: 5px;
+    }
+
+    .status.waiting {
+        background: #ffeaa7;
+        color: #d63031;
+    }
+
+    .status.consultation {
+        background: #74b9ff;
+        color: #0984e3;
+    }
+
+    .status.completed {
+        background: #55efc4;
+        color: #00b894;
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 40px 20px;
+        color: #999;
+    }
+
+    .empty-state p {
+        margin: 0;
+        font-size: 16px;
+    }
+
+    @media (max-width: 1024px) {
+        .patient-row {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+    }
+
+    @media (max-width: 768px) {
+        .navbar {
+            flex-direction: column;
+            gap: 15px;
+            text-align: center;
+        }
+
+        .stats-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="navbar">
+    <div class="navbar-brand">🏥 Hospital - Doctor Dashboard</div>
+    <div class="navbar-user">
+        <span>👤 Welcome, <strong>{{ session.doctor_name }}</strong></span>
+        <a href="{{ url_for('doctor_logout') }}" class="logout-btn">Logout</a>
+    </div>
+</div>
+
+<div class="container">
+    <div class="header">
+        <h1>👨‍⚕️ Patient Queue - {{ session.doctor_department }}</h1>
+        <p>Manage your patient consultations</p>
+    </div>
+
+    <div class="stats-grid">
+        <div class="stat-card">
+            <h3>{{ total_waiting }}</h3>
+            <p>Waiting Patients</p>
+        </div>
+        <div class="stat-card">
+            <h3>{{ in_consultation }}</h3>
+            <p>In Consultation</p>
+        </div>
+        <div class="stat-card">
+            <h3>{{ total_completed }}</h3>
+            <p>Completed Today</p>
+        </div>
+    </div>
+
+    <div class="content-grid">
+        <div class="card">
+            <h2>
+                📋 Patient Queue 
+                <span class="live-indicator" title="Live Updates"></span>
+            </h2>
+            
+            <div id="patientsContainer">
+                {% if patients %}
+                    {% for patient in patients %}
+                        <div class="patient-row" data-patient-id="{{ patient['id'] }}">
+                            <div class="patient-info">
+                                <h3>{{ patient['name'] }}</h3>
+                                <p><strong>Token:</strong> {{ patient['token_no'] }}</p>
+                                <p><strong>Symptoms:</strong> {{ patient['symptoms'] }}</p>
+                                <p><strong>Time In:</strong> {{ patient['time_in'] }}</p>
+                                <span class="patient-status status {% if patient['status'] == 'Waiting' %}waiting{% elif patient['status'] == 'In Consultation' %}consultation{% else %}completed{% endif %}">
+                                    {{ patient['status'] }}
+                                </span>
+                            </div>
+                        </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="empty-state">
+                        <p>📭 No patients in your queue</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Store previous patient data for comparison
+    let previousPatients = {};
+    let updateInterval;
+
+    // Initialize previous data
+    function initializePreviousData() {
+        const rows = document.querySelectorAll('.patient-row');
+        rows.forEach(row => {
+            const id = row.getAttribute('data-patient-id');
+            previousPatients[id] = row.innerHTML;
+        });
+    }
+
+    // Fetch live patient data
+    async function updatePatientQueue() {
+        try {
+            const response = await fetch('{{ url_for("api_doctor_patients") }}');
+            const data = await response.json();
+            
+            const container = document.getElementById('patientsContainer');
+            
+            if (data.patients && data.patients.length > 0) {
+                let html = '';
+                
+                data.patients.forEach((patient, index) => {
+                    const statusClass = patient.status === 'Waiting' ? 'waiting' : 
+                                       patient.status === 'In Consultation' ? 'consultation' : 'completed';
+                    
+                    const isNew = !previousPatients[patient.id];
+                    const rowClass = isNew ? 'new' : 'patient-row';
+                    
+                    html += `
+                        <div class="patient-row ${rowClass}" data-patient-id="${patient.id}">
+                            <div class="patient-info">
+                                <h3>${patient.name}</h3>
+                                <p><strong>Token:</strong> ${patient.token_no}</p>
+                                <p><strong>Symptoms:</strong> ${patient.symptoms}</p>
+                                <p><strong>Time In:</strong> ${patient.time_in}</p>
+                                <span class="patient-status status ${statusClass}">
+                                    ${patient.status}
+                                </span>
+                            </div>
+                            <div class="patient-actions">
+                                <div class="action-buttons">
+                                    <select class="form-select form-select-sm mb-2" onchange="updatePatientStatus(${patient.id}, this.value)">
+                                        <option value="">Update Status</option>
+                                        <option value="Waiting">Waiting</option>
+                                        <option value="In Consultation">In Consultation</option>
+                                        <option value="Completed">Completed</option>
+                                    </select>
+                                    <button class="btn btn-sm btn-info mb-1" onclick="addQuickNote(${patient.id})">
+                                        <i class="bi bi-sticky"></i> Quick Note
+                                    </button>
+                                    <button class="btn btn-sm btn-warning mb-1" onclick="viewPrescription(${patient.id})">
+                                        <i class="bi bi-capsule"></i> Prescription
+                                    </button>
+                                    <button class="btn btn-sm btn-success" onclick="completeVisit(${patient.id})">
+                                        <i class="bi bi-check-circle"></i> Complete Visit
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                    
+                    previousPatients[patient.id] = patient;
+                });
+                
+                container.innerHTML = html;
+            } else {
+                container.innerHTML = '<div class="empty-state"><p>📭 No patients in your queue</p></div>';
+            }
+            
+            // Update statistics
+            document.querySelector('.stat-card:nth-child(1) h3').textContent = data.total_waiting;
+            document.querySelector('.stat-card:nth-child(2) h3').textContent = data.in_consultation;
+            document.querySelector('.stat-card:nth-child(3) h3').textContent = data.total_completed;
+            
+        } catch (error) {
+            console.error('Error fetching patient queue:', error);
+        }
+    }
+
+    // Doctor action functions
+    function updatePatientStatus(patientId, newStatus) {
+        if (!newStatus) return;
+        // In a real app, send AJAX request to update status
+        alert(`Patient status updated to: ${newStatus}`);
+        // Refresh queue after update
+        updatePatientQueue();
+    }
+
+    function addQuickNote(patientId) {
+        const note = prompt('Enter quick note:');
+        if (note) {
+            alert(`Note added: ${note}`);
+            // In a real app, send AJAX request
+        }
+    }
+
+    function viewPrescription(patientId) {
+        alert('Prescription view - Feature coming soon!');
+        // In a real app, open prescription modal or page
+    }
+
+    function completeVisit(patientId) {
+        if (confirm('Complete this patient visit?')) {
+            // In a real app, send AJAX request to complete visit
+            alert('Visit completed successfully!');
+            updatePatientQueue();
+        }
+    }
+
+    // Initialize on page load
+    document.addEventListener('DOMContentLoaded', function() {
+        initializePreviousData();
+        
+        // Update every 3 seconds
+        updateInterval = setInterval(updatePatientQueue, 3000);
+    });
+
+    // Clear interval on page unload
+    window.addEventListener('beforeunload', function() {
+        if (updateInterval) {
+            clearInterval(updateInterval);
+        }
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,172 @@
+{% extends "base.html" %}
+
+{% block title %}Patient Queue - Hospital Queue Management{% endblock %}
+
+{% block extra_css %}
+<style>
+    .queue-table {
+        background: white;
+        border-radius: 10px;
+        overflow: hidden;
+    }
+    .queue-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 20px;
+        text-align: center;
+    }
+    .auto-refresh-badge {
+        position: fixed;
+        top: 80px;
+        right: 20px;
+        z-index: 1000;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="auto-refresh-badge">
+    <span class="badge bg-info" id="refresh-indicator">
+        <i class="bi bi-arrow-clockwise"></i> Auto-refreshing...
+    </span>
+</div>
+
+<div class="container-custom">
+    <div class="queue-header">
+        <h2><i class="bi bi-list-ul"></i> Current Patient Queue</h2>
+        <p class="mb-0">Queue updates automatically every 10 seconds</p>
+    </div>
+    
+    <div class="queue-table mt-3">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0" id="queueTable">
+                <thead class="table-light">
+                    <tr>
+                        <th>Token No.</th>
+                        <th>Name</th>
+                        <th>Department</th>
+                        <th>Symptoms</th>
+                        <th>Status</th>
+                        <th>Time In</th>
+                        <th>Time Out</th>
+                    </tr>
+                </thead>
+                <tbody id="queueBody">
+                    {% for patient in patients %}
+                    <tr class="{% if patient.status == 'Completed' %}table-secondary{% endif %}">
+                        <td><strong>{{ patient.token_no }}</strong></td>
+                        <td>{{ patient.name }}</td>
+                        <td>{{ patient.department }}</td>
+                        <td>{{ patient.symptoms }}</td>
+                        <td>
+                            {% if patient.status == 'Waiting' %}
+                                <span class="status-badge status-waiting">
+                                    <i class="bi bi-clock"></i> Waiting
+                                </span>
+                            {% elif patient.status == 'In Consultation' %}
+                                <span class="status-badge status-consultation">
+                                    <i class="bi bi-person-check"></i> In Consultation
+                                </span>
+                            {% elif patient.status == 'Completed' %}
+                                <span class="status-badge status-completed">
+                                    <i class="bi bi-check-circle-fill"></i> Consultation Completed
+                                </span>
+                            {% else %}
+                                <span class="status-badge status-completed">
+                                    <i class="bi bi-check-circle"></i> {{ patient.status }}
+                                </span>
+                            {% endif %}
+                        </td>
+                        <td>{{ patient.time_in }}</td>
+                        <td>
+                            {% if patient.time_out %}
+                                <span class="text-success">{{ patient.time_out }}</span>
+                            {% else %}
+                                <span class="text-muted">-</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="7" class="text-center text-muted py-5">
+                            <i class="bi bi-inbox" style="font-size: 3rem;"></i>
+                            <p class="mt-3">No patients in queue</p>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    
+    <div class="text-center mt-4">
+        <a href="{{ url_for('register') }}" class="btn btn-primary">
+            <i class="bi bi-person-plus"></i> Register New Patient
+        </a>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    function updateQueue() {
+        fetch('/api/queue')
+            .then(response => response.json())
+            .then(data => {
+                const tbody = document.getElementById('queueBody');
+                
+                if (data.length === 0) {
+                    tbody.innerHTML = `
+                        <tr>
+                            <td colspan="7" class="text-center text-muted py-5">
+                                <i class="bi bi-inbox" style="font-size: 3rem;"></i>
+                                <p class="mt-3">No patients in queue</p>
+                            </td>
+                        </tr>
+                    `;
+                    return;
+                }
+                
+                tbody.innerHTML = data.map(patient => {
+                    let statusBadge = '';
+                    let rowClass = '';
+                    if (patient.status === 'Waiting') {
+                        statusBadge = '<span class="status-badge status-waiting"><i class="bi bi-clock"></i> Waiting</span>';
+                    } else if (patient.status === 'In Consultation') {
+                        statusBadge = '<span class="status-badge status-consultation"><i class="bi bi-person-check"></i> In Consultation</span>';
+                    } else if (patient.status === 'Completed') {
+                        statusBadge = '<span class="status-badge status-completed"><i class="bi bi-check-circle-fill"></i> Consultation Completed</span>';
+                        rowClass = 'table-secondary';
+                    } else {
+                        statusBadge = '<span class="status-badge status-completed"><i class="bi bi-check-circle"></i> ' + patient.status + '</span>';
+                    }
+                    
+                    const timeOut = patient.time_out ? `<span class="text-success">${patient.time_out}</span>` : '<span class="text-muted">-</span>';
+                    
+                    return `
+                        <tr class="${rowClass}">
+                            <td><strong>${patient.token_no}</strong></td>
+                            <td>${patient.name}</td>
+                            <td>${patient.department}</td>
+                            <td>${patient.symptoms}</td>
+                            <td>${statusBadge}</td>
+                            <td>${patient.time_in}</td>
+                            <td>${timeOut}</td>
+                        </tr>
+                    `;
+                }).join('');
+            })
+            .catch(error => {
+                console.error('Error updating queue:', error);
+            });
+    }
+    
+    // Auto-refresh every 10 seconds
+    setInterval(updateQueue, 10000);
+    
+    // Initial load
+    updateQueue();
+</script>
+{% endblock %}
+
+

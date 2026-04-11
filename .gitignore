@@ -1,0 +1,32 @@
+# Python cache and bytecode
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Local databases and runtime artifacts
+*.db
+*.sqlite
+*.sqlite3
+*.sql
+*.log
+
+# Build / distribution folders
+build/
+dist/
+.dist/
+
+# OS/editor junk
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Optional large/binary files that should not go to Git
+*.zip
+*.rar
+*.exe
+*.mp4

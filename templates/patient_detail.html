@@ -1,0 +1,150 @@
+{% extends "base.html" %}
+
+{% block title %}Patient Detail - Hospital Queue Management{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <a href="{{ url_for('dashboard') }}" class="btn btn-outline-secondary mb-3">
+        <i class="bi bi-arrow-left"></i> Back to Dashboard
+    </a>
+
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0"><i class="bi bi-person-badge"></i> Patient Information</h4>
+                </div>
+                <div class="card-body">
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <p><strong>Token Number:</strong> <span class="badge bg-info fs-6">{{ patient.token_no }}</span></p>
+                            <p><strong>Name:</strong> {{ patient.name }}</p>
+                            <p><strong>Department:</strong> {{ patient.department }}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <p><strong>Check-in Time:</strong> 
+                                {% if patient.time_in %}
+                                    {{ patient.time_in.strftime('%Y-%m-%d %H:%M') if patient.time_in.__class__.__name__ == 'datetime' else patient.time_in }}
+                                {% endif %}
+                            </p>
+                            <p><strong>Status:</strong> 
+                                {% if patient.status == 'Completed' %}
+                                    <span class="badge bg-success">Completed</span>
+                                {% elif patient.status == 'In Consultation' %}
+                                    <span class="badge bg-warning">In Consultation</span>
+                                {% else %}
+                                    <span class="badge bg-secondary">{{ patient.status }}</span>
+                                {% endif %}
+                            </p>
+                        </div>
+                    </div>
+
+                    <hr>
+
+                    <h6>Symptoms Reported:</h6>
+                    <div class="alert alert-light border">
+                        {{ patient.symptoms }}
+                    </div>
+                </div>
+            </div>
+
+            <div class="card mt-4">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0"><i class="bi bi-file-earmark-medical"></i> Medical Report</h5>
+                </div>
+                <div class="card-body">
+                    {% if patient.report %}
+                        <div class="alert alert-success">
+                            <strong>Report Added:</strong> 
+                            {% if patient.report_date %}
+                                {{ patient.report_date.strftime('%Y-%m-%d %H:%M') if patient.report_date.__class__.__name__ == 'datetime' else patient.report_date }}
+                            {% endif %}
+                        </div>
+                        <div class="bg-light p-3 rounded mb-3">
+                            <p>{{ patient.report }}</p>
+                        </div>
+                        <button class="btn btn-secondary" onclick="editReport()">
+                            <i class="bi bi-pencil"></i> Edit Report
+                        </button>
+                    {% else %}
+                        <div class="alert alert-warning">
+                            <i class="bi bi-exclamation-triangle"></i> No report has been added yet. Please add your medical findings.
+                        </div>
+                    {% endif %}
+
+                    <form method="POST" id="reportForm" class="mt-4">
+                        <div class="mb-3">
+                            <label for="report" class="form-label">Add/Update Medical Report:</label>
+                            <textarea class="form-control" id="report" name="report" rows="6" placeholder="Enter diagnosis, observations, treatment recommendations, medications prescribed, etc.">{% if patient.report %}{{ patient.report }}{% endif %}</textarea>
+                        </div>
+                        <button type="submit" class="btn btn-success">
+                            <i class="bi bi-check-circle"></i> Save Report
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0"><i class="bi bi-clock"></i> Consultation Actions</h5>
+                </div>
+                <div class="card-body">
+                    {% if patient.status != 'Completed' %}
+                        {% if patient.status == 'Waiting' %}
+                        <form method="POST" action="{{ url_for('next_patient') }}" class="mb-2">
+                            <button type="submit" class="btn btn-warning w-100 mb-2">
+                                <i class="bi bi-play-circle"></i> Call for Consultation
+                            </button>
+                        </form>
+                        {% elif patient.status == 'In Consultation' %}
+                        <form method="POST" action="{{ url_for('complete_patient', patient_id=patient.id) }}" class="mb-2">
+                            <button type="submit" class="btn btn-success w-100 mb-2">
+                                <i class="bi bi-check-circle"></i> Complete Consultation
+                            </button>
+                        </form>
+                        {% endif %}
+                    {% else %}
+                        <div class="alert alert-success">
+                            <i class="bi bi-check-all"></i> Consultation Completed
+                        </div>
+                        <p><strong>Checkout Time:</strong> 
+                            {% if patient.time_out %}
+                                {{ patient.time_out.strftime('%Y-%m-%d %H:%M') if patient.time_out.__class__.__name__ == 'datetime' else patient.time_out }}
+                            {% endif %}
+                        </p>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="card mt-3">
+                <div class="card-header bg-secondary text-white">
+                    <h5 class="mb-0"><i class="bi bi-info-circle"></i> Queue Information</h5>
+                </div>
+                <div class="card-body">
+                    <p><strong>Token:</strong> {{ patient.token_no }}</p>
+                    <p><strong>Department:</strong> {{ patient.department }}</p>
+                    <p><strong>Current Status:</strong> 
+                        {% if patient.status == 'Completed' %}
+                            <span class="badge bg-success">Completed</span>
+                        {% elif patient.status == 'In Consultation' %}
+                            <span class="badge bg-warning">In Consultation</span>
+                        {% else %}
+                            <span class="badge bg-secondary">{{ patient.status }}</span>
+                        {% endif %}
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function editReport() {
+    // Show the form if it's hidden
+    document.getElementById('reportForm').scrollIntoView({ behavior: 'smooth' });
+    document.getElementById('report').focus();
+}
+</script>
+{% endblock %}

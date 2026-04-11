@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+
+{% block title %}Registration Successful - Hospital Queue Management{% endblock %}
+
+{% block content %}
+<div class="container-custom">
+    <div class="row justify-content-center">
+        <div class="col-md-6 text-center">
+            <div class="mb-4">
+                <i class="bi bi-check-circle-fill text-success" style="font-size: 5rem;"></i>
+            </div>
+            
+            <h2 class="text-success mb-3">Registration Successful!</h2>
+            
+            <div class="alert alert-info">
+                <h4 class="mb-2">Token Number</h4>
+                <h2 class="display-4 fw-bold text-primary">{{ token }}</h2>
+                <p class="mb-0">Patient: <strong>{{ name }}</strong></p>
+            </div>
+            
+            <div class="alert alert-warning">
+                <i class="bi bi-info-circle"></i> 
+                Please note your token number and wait for your turn.
+            </div>
+            
+            <div class="d-grid gap-2">
+                <a href="{{ url_for('register') }}" class="btn btn-primary">
+                    <i class="bi bi-person-plus"></i> Register Another Patient
+                </a>
+                <a href="{{ url_for('queue') }}" class="btn btn-outline-primary">
+                    <i class="bi bi-list-ul"></i> View Queue
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+
+

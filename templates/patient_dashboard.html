@@ -1,0 +1,510 @@
+{% extends "base.html" %}
+
+{% block title %}Patient Dashboard - Hospital Queue Management{% endblock %}
+
+{% block extra_css %}
+<style>
+    :root {
+        --primary: #667eea;
+        --success: #48bb78;
+        --info: #4299e1;
+        --danger: #f56565;
+    }
+
+    @keyframes fadeIn {
+        from { opacity: 0; }
+        to { opacity: 1; }
+    }
+
+    @keyframes slideInLeft {
+        from {
+            opacity: 0;
+            transform: translateX(-40px);
+        }
+        to {
+            opacity: 1;
+            transform: translateX(0);
+        }
+    }
+
+    @keyframes slideInRight {
+        from {
+            opacity: 0;
+            transform: translateX(40px);
+        }
+        to {
+            opacity: 1;
+            transform: translateX(0);
+        }
+    }
+
+    @keyframes slideInUp {
+        from {
+            opacity: 0;
+            transform: translateY(40px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    /* Prevent modal blinking and transitions */
+    .modal, .modal-backdrop, .btn {
+        transition: none !important;
+        animation: none !important;
+    }
+
+    @keyframes scaleIn {
+        from {
+            opacity: 0;
+            transform: scale(0.95);
+        }
+        to {
+            opacity: 1;
+            transform: scale(1);
+        }
+    }
+
+    .container {
+        animation: fadeIn 0.6s ease-out;
+    }
+
+    h2 {
+        animation: slideInLeft 0.8s ease-out;
+        font-weight: 700;
+    }
+
+    .text-muted {
+        animation: slideInLeft 0.8s ease-out 0.1s backwards;
+    }
+
+    .alert {
+        border-radius: 15px;
+        border: none;
+        animation: slideInUp 0.5s ease-out;
+    }
+
+    .alert-success {
+        background: linear-gradient(135deg, rgba(72, 187, 120, 0.1) 0%, rgba(48, 140, 89, 0.1) 100%);
+        border-left: 4px solid var(--success);
+    }
+
+    .card {
+        border: none;
+        border-radius: 15px;
+        box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
+        animation: slideInUp 0.8s ease-out;
+        transition: all 0.3s ease;
+    }
+
+    .card:hover {
+        box-shadow: 0 15px 40px rgba(0, 0, 0, 0.12);
+        transform: translateY(-5px);
+    }
+
+    .card-header {
+        background: linear-gradient(135deg, var(--primary) 0%, #764ba2 100%);
+        border-radius: 15px 15px 0 0 !important;
+        color: white;
+        font-weight: 600;
+        animation: slideInLeft 0.8s ease-out 0.2s backwards;
+    }
+
+    .card-header.bg-success {
+        background: linear-gradient(135deg, var(--success) 0%, #38a169 100%) !important;
+    }
+
+    .card-header.bg-info {
+        background: linear-gradient(135deg, var(--info) 0%, #3182ce 100%) !important;
+    }
+
+    .card-body {
+        padding: 25px;
+        animation: fadeIn 1s ease-out 0.3s backwards;
+    }
+
+    .table {
+        animation: slideInUp 1s ease-out 0.4s backwards;
+        margin-bottom: 0;
+    }
+
+    .table thead {
+        background-color: #f7fafc;
+    }
+
+    .table th {
+        border: none;
+        color: #2d3748;
+        font-weight: 600;
+    }
+
+    .table tbody tr {
+        transition: all 0.3s ease;
+    }
+
+    .table tbody tr:hover {
+        background-color: #f7fafc;
+        transform: scale(1.02);
+    }
+
+    .badge {
+        padding: 6px 12px;
+        border-radius: 8px;
+        font-weight: 600;
+        animation: scaleIn 0.5s ease-out;
+    }
+
+    .badge.bg-info {
+        background: linear-gradient(135deg, var(--info) 0%, #3182ce 100%) !important;
+    }
+
+    .badge.bg-success {
+        background: linear-gradient(135deg, var(--success) 0%, #38a169 100%) !important;
+    }
+
+    .badge.bg-warning {
+        background: linear-gradient(135deg, #ed8936 0%, #dd6b20 100%) !important;
+    }
+
+    .btn {
+        border-radius: 10px;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        overflow: hidden;
+        position: relative;
+    }
+
+    .btn-info {
+        background: linear-gradient(135deg, var(--info) 0%, #3182ce 100%);
+        border: none;
+    }
+
+    .btn-info:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 25px rgba(66, 153, 225, 0.3);
+    }
+
+    .btn-sm {
+        padding: 6px 12px;
+        font-size: 0.85rem;
+    }
+
+    .btn-outline-primary {
+        border: 2px solid var(--primary);
+        color: var(--primary);
+    }
+
+    .btn-outline-primary:hover {
+        background-color: var(--primary);
+        color: white;
+        transform: translateY(-2px);
+    }
+
+    .btn-outline-success {
+        border: 2px solid var(--success);
+        color: var(--success);
+    }
+
+    .btn-outline-success:hover {
+        background-color: var(--success);
+        color: white;
+        transform: translateY(-2px);
+    }
+
+    .btn-outline-danger {
+        border: 2px solid var(--danger);
+        color: var(--danger);
+    }
+
+    .btn-outline-danger:hover {
+        background-color: var(--danger);
+        color: white;
+        transform: translateY(-2px);
+    }
+
+    .modal-content {
+        border-radius: 15px;
+        border: none;
+        animation: slideInUp 0.4s ease-out;
+    }
+
+    .modal-header {
+        background: linear-gradient(135deg, var(--primary) 0%, #764ba2 100%);
+        color: white;
+        border: none;
+    }
+
+    .hr {
+        border-color: #e2e8f0;
+        margin: 15px 0;
+    }
+
+    p {
+        animation: fadeIn 0.8s ease-out;
+    }
+
+    @media (max-width: 768px) {
+        .card {
+            margin-bottom: 20px;
+        }
+
+        .table-responsive {
+            border-radius: 10px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-md-12">
+            <h2><i class="bi bi-person-circle"></i> Welcome, {{ session.full_name }} 👋</h2>
+            <p class="text-muted">Email: {{ session.email }}</p>
+            <hr>
+        </div>
+    </div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+            <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <div class="row">
+        <div class="col-md-9">
+            <div class="card">
+                <div class="card-header">
+                    <h4 class="mb-0"><i class="bi bi-clock-history"></i> Your Visit History</h4>
+                </div>
+                <div class="card-body">
+                    {% if visit_history %}
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>📅 Date</th>
+                                        <th>🏥 Department</th>
+                                        <th>🔍 Symptoms</th>
+                                        <th>📊 Status</th>
+                                        <th>📋 Report</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for visit in visit_history %}
+                                    <tr>
+                                        <td>
+                                            {% if visit.visit_date %}
+                                                {{ visit.visit_date.strftime('%Y-%m-%d %H:%M') if visit.visit_date.__class__.__name__ == 'datetime' else visit.visit_date }}
+                                            {% endif %}
+                                        </td>
+                                        <td><span class="badge bg-info">{{ visit.department }}</span></td>
+                                        <td>{{ visit.symptoms[:50] }}{% if visit.symptoms|length > 50 %}...{% endif %}</td>
+                                        <td>
+                                            {% if visit.status == 'Completed' %}
+                                                <span class="badge bg-success"><i class="bi bi-check-circle"></i> Completed</span>
+                                            {% elif visit.status == 'In Consultation' %}
+                                                <span class="badge bg-warning"><i class="bi bi-clock"></i> In Progress</span>
+                                            {% else %}
+                                                <span class="badge bg-secondary">{{ visit.status }}</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            {% if visit.report %}
+                                                <button class="btn btn-sm btn-info" 
+                                                        onclick="showReportModal({{ visit.id }}, '{{ visit.department }}', '{{ visit.visit_date.strftime('%Y-%m-%d %H:%M') if visit.visit_date.__class__.__name__ == 'datetime' else visit.visit_date }}', `{{ visit.report|replace('\n', '\\n')|replace("'", "\\'") }}`)">
+                                                    <i class="bi bi-eye"></i> View
+                                                </button>
+                                            {% else %}
+                                                <span class="text-muted">⏳ Pending</span>
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <div class="alert alert-info">
+                            <i class="bi bi-info-circle"></i> No visit history found. Register for a consultation to get started.
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card mb-3">
+                <div class="card-header bg-success">
+                    <h5 class="mb-0"><i class="bi bi-person-check"></i> Profile</h5>
+                </div>
+                <div class="card-body">
+                    {% if patient_info %}
+                        <p><strong>Name:</strong><br>{{ patient_info.full_name }}</p>
+                        <p><strong>Email:</strong><br>{{ patient_info.email }}</p>
+                        <p><strong>Phone:</strong><br>{{ patient_info.phone_number }}</p>
+                        <p><strong>Member Since:</strong><br>
+                            {{ patient_info.created_at.strftime('%Y-%m-%d') if patient_info.created_at.__class__.__name__ == 'datetime' else patient_info.created_at }}
+                        </p>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header bg-info">
+                    <h5 class="mb-0"><i class="bi bi-file-medical"></i> Actions</h5>
+                </div>
+                <div class="card-body">
+                    <a href="{{ url_for('patient_profile') }}" class="btn btn-outline-primary btn-sm w-100 mb-2">
+                        <i class="bi bi-file-text"></i> Full Profile
+                    </a>
+                    <a href="{{ url_for('register') }}" class="btn btn-outline-success btn-sm w-100 mb-2">
+                        <i class="bi bi-plus-circle"></i> New Consultation
+                    </a>
+                    <a href="{{ url_for('logout') }}" class="btn btn-outline-danger btn-sm w-100">
+                        <i class="bi bi-box-arrow-right"></i> Logout
+                    </a>
+                </div>
+            </div>
+
+            <!-- Health Dashboard Widget -->
+            <div class="card mb-3">
+                <div class="card-header bg-warning">
+                    <h5 class="mb-0"><i class="bi bi-heart-pulse"></i> Health Dashboard</h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <strong>Upcoming Appointments:</strong> 2
+                    </div>
+                    <div class="mb-3">
+                        <strong>Last Checkup:</strong> Dec 15, 2023
+                    </div>
+                    <div class="mb-3">
+                        <span class="badge bg-danger">Pending Test Results</span>
+                    </div>
+                    <div class="mb-3">
+                        <strong>BMI:</strong> 24.5 (Normal)
+                    </div>
+                    <div class="mb-3">
+                        <strong>Blood Type:</strong> O+
+                    </div>
+                    <div class="mb-3">
+                        <strong>Allergies:</strong> None
+                    </div>
+                    <div class="alert alert-info p-2">
+                        <small><i class="bi bi-calendar-check"></i> Annual checkup due in 3 months</small>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Appointment Scheduler Widget -->
+            <div class="card">
+                <div class="card-header bg-primary">
+                    <h5 class="mb-0"><i class="bi bi-calendar-plus"></i> Quick Book</h5>
+                </div>
+                <div class="card-body">
+                    <p class="mb-2"><strong>Available Today:</strong></p>
+                    <div class="d-grid gap-2">
+                        <button class="btn btn-sm btn-success" onclick="bookAppointment('10:00 AM')">10:00 AM</button>
+                        <button class="btn btn-sm btn-success" onclick="bookAppointment('2:00 PM')">2:00 PM</button>
+                        <button class="btn btn-sm btn-warning" onclick="bookAppointment('4:00 PM')">4:00 PM (Limited)</button>
+                    </div>
+                    <hr>
+                    <p class="mb-2"><strong>Tomorrow:</strong></p>
+                    <div class="d-grid gap-2">
+                        <button class="btn btn-sm btn-success" onclick="bookAppointment('9:00 AM')">9:00 AM</button>
+                        <button class="btn btn-sm btn-success" onclick="bookAppointment('11:00 AM')">11:00 AM</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Shared Report Modal - Single instance for all reports -->
+<div class="modal fade" id="sharedReportModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="bi bi-file-medical"></i> Medical Report</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p><strong>Department:</strong> <span id="modal-department">-</span></p>
+                <p><strong>Date:</strong> <span id="modal-date">-</span></p>
+                <hr>
+                <h6>Doctor's Report:</h6>
+                <p id="modal-report" style="white-space: pre-wrap;">-</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                <button type="button" class="btn btn-primary" onclick="printReport()">
+                    <i class="bi bi-printer"></i> Print
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function printReport() {
+    window.print();
+}
+
+// Dynamic report modal handler - prevents modal re-rendering and multiple instances
+function showReportModal(visitId, department, visitDate, reportText) {
+    // Prevent multiple modal instances
+    const modalElement = document.getElementById('sharedReportModal');
+    const existingModal = bootstrap.Modal.getInstance(modalElement);
+    if (existingModal) {
+        existingModal.dispose();
+    }
+    
+    document.getElementById('modal-department').textContent = department;
+    document.getElementById('modal-date').textContent = visitDate;
+    document.getElementById('modal-report').textContent = reportText;
+    
+    const modal = new bootstrap.Modal(modalElement);
+    modal.show();
+}
+
+function bookAppointment(time) {
+    alert(`Appointment booked for ${time}. You will receive a confirmation email shortly.`);
+    // In a real app, this would make an AJAX call to book the appointment
+}
+
+// Prevent modal flickering by stopping any page-refresh-like behavior
+document.addEventListener('shown.bs.modal', function(e) {
+    // When modal is shown, prevent any list updates
+    document.body.style.overflow = 'hidden';
+});
+
+document.addEventListener('hidden.bs.modal', function(e) {
+    // When modal is hidden, restore scroll
+    document.body.style.overflow = '';
+});
+
+// Disable any auto-refresh polling that might interfere with modal display
+if (window._queuePollHandle) {
+    clearInterval(window._queuePollHandle);
+    window._queuePollHandle = null;
+}
+
+// Ensure modals don't get interfered with by table updates
+document.querySelectorAll('[id^="reportModal"]').forEach(modal => {
+    const observer = new MutationObserver(() => {
+        // Prevent DOM mutations while modal is displayed
+        const bsModal = bootstrap.Modal.getInstance(modal);
+        if (bsModal && bsModal._element.classList.contains('show')) {
+            observer.disconnect();
+        }
+    });
+});
+</script>
+{% endblock %}

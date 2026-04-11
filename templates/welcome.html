@@ -1,0 +1,306 @@
+{% extends "base.html" %}
+
+{% block title %}Welcome - Hospital Queue Management{% endblock %}
+
+{% block extra_css %}
+<style>
+    :root {
+        --primary: #667eea;
+        --secondary: #764ba2;
+        --success: #48bb78;
+        --info: #0dcaf0;
+    }
+
+    @keyframes fadeInDown {
+        from {
+            opacity: 0;
+            transform: translateY(-40px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @keyframes slideInUp {
+        from {
+            opacity: 0;
+            transform: translateY(60px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @keyframes pulse {
+        0%, 100% { transform: scale(1); }
+        50% { transform: scale(1.05); }
+    }
+
+    .welcome-header {
+        animation: fadeInDown 0.8s ease-out;
+        text-align: center;
+        padding: 40px 20px;
+    }
+
+    .welcome-header h1 {
+        color: white;
+        font-weight: 800;
+        font-size: 3rem;
+        text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+    }
+
+    .welcome-header p {
+        color: rgba(255,255,255, 0.95);
+        font-size: 1.2rem;
+        margin-top: 15px;
+    }
+
+    .options-container {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 30px;
+        margin-top: 50px;
+        animation: slideInUp 1s ease-out;
+    }
+
+    .option-card {
+        background: white;
+        border-radius: 20px;
+        box-shadow: 0 15px 40px rgba(102, 126, 234, 0.2);
+        overflow: hidden;
+        transition: all 0.3s ease;
+        border: 2px solid transparent;
+    }
+
+    .option-card:hover {
+        transform: translateY(-10px);
+        box-shadow: 0 25px 50px rgba(102, 126, 234, 0.3);
+        border-color: var(--primary);
+    }
+
+    .option-header {
+        padding: 40px 30px;
+        text-align: center;
+        color: white;
+        font-weight: 700;
+    }
+
+    .option-header-1 {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    }
+
+    .option-header-2 {
+        background: linear-gradient(135deg, #48bb78 0%, #38a169 100%);
+    }
+
+    .option-header-3 {
+        background: linear-gradient(135deg, #f6ad55 0%, #ed8936 100%);
+    }
+
+    .option-icon {
+        font-size: 4rem;
+        margin-bottom: 10px;
+    }
+
+    .option-body {
+        padding: 30px;
+    }
+
+    .option-body h3 {
+        color: #333;
+        font-weight: 700;
+        margin-bottom: 15px;
+        font-size: 1.4rem;
+    }
+
+    .option-body p {
+        color: #666;
+        line-height: 1.6;
+        margin-bottom: 25px;
+        font-size: 0.95rem;
+    }
+
+    .option-body .btn {
+        width: 100%;
+        padding: 12px 20px;
+        font-weight: 600;
+        border-radius: 10px;
+        transition: all 0.3s ease;
+    }
+
+    .btn-primary-custom {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border: none;
+    }
+
+    .btn-primary-custom:hover {
+        background: linear-gradient(135deg, #764ba2 0%, #667eea 100%);
+        color: white;
+        transform: scale(1.02);
+    }
+
+    .btn-success-custom {
+        background: linear-gradient(135deg, #48bb78 0%, #38a169 100%);
+        color: white;
+        border: none;
+    }
+
+    .btn-success-custom:hover {
+        background: linear-gradient(135deg, #38a169 0%, #48bb78 100%);
+        color: white;
+        transform: scale(1.02);
+    }
+
+    .btn-warning-custom {
+        background: linear-gradient(135deg, #f6ad55 0%, #ed8936 100%);
+        color: white;
+        border: none;
+    }
+
+    .btn-warning-custom:hover {
+        background: linear-gradient(135deg, #ed8936 0%, #f6ad55 100%);
+        color: white;
+        transform: scale(1.02);
+    }
+
+    .clinic-info {
+        background: rgba(255,255,255, 0.1);
+        border-radius: 15px;
+        padding: 25px;
+        color: white;
+        text-align: center;
+        margin-top: 50px;
+        backdrop-filter: blur(10px);
+        animation: slideInUp 1.2s ease-out;
+    }
+
+    .clinic-info i {
+        font-size: 2rem;
+        margin-bottom: 10px;
+    }
+
+    .clinic-info h4 {
+        font-weight: 700;
+        margin: 10px 0;
+    }
+
+    .divider {
+        height: 2px;
+        background: linear-gradient(90deg, transparent, rgba(255,255,255,.3), transparent);
+        margin: 30px 0;
+    }
+
+    @media (max-width: 768px) {
+        .welcome-header h1 {
+            font-size: 2rem;
+        }
+
+        .options-container {
+            grid-template-columns: 1fr;
+            gap: 20px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="welcome-header">
+    <h1>🏥 Welcome to Hospital Queue Management</h1>
+    <p>Choose how you'd like to access our services</p>
+</div>
+
+<div class="container" style="max-width: 1200px;">
+    <div class="options-container">
+        <!-- Option 1: Quick Registration -->
+        <div class="option-card">
+            <div class="option-header option-header-1">
+                <div class="option-icon">
+                    ⚡
+                </div>
+                <h2 style="font-size: 1.5rem; margin: 0;">Quick Registration</h2>
+            </div>
+            <div class="option-body">
+                <h3>Get Instant Token</h3>
+                <p>Register quickly without creating an account. Perfect for first-time visitors. Get your token number immediately and join the queue.</p>
+                <ul style="text-align: left; padding-left: 20px; color: #666; margin-bottom: 20px;">
+                    <li>No account needed</li>
+                    <li>Instant registration</li>
+                    <li>Get token number immediately</li>
+                    <li>Anonymous access</li>
+                </ul>
+                <a href="{{ url_for('register') }}" class="btn btn-primary-custom">
+                    <i class="bi bi-pencil-square"></i> Register Now
+                </a>
+            </div>
+        </div>
+
+        <!-- Option 2: Patient Account -->
+        <div class="option-card">
+            <div class="option-header option-header-2">
+                <div class="option-icon">
+                    👤
+                </div>
+                <h2 style="font-size: 1.5rem; margin: 0;">Patient Account</h2>
+            </div>
+            <div class="option-body">
+                <h3>Create & Login</h3>
+                <p>Create a personal account to access your medical history, track all your visits, and manage your health records securely.</p>
+                <ul style="text-align: left; padding-left: 20px; color: #666; margin-bottom: 20px;">
+                    <li>Secure login credentials</li>
+                    <li>Track visit history</li>
+                    <li>Manage profiles</li>
+                    <li>Persistent records</li>
+                </ul>
+                <a href="{{ url_for('login') }}" class="btn btn-success-custom">
+                    <i class="bi bi-box-arrow-in-right"></i> Create / Login
+                </a>
+            </div>
+        </div>
+
+        <!-- Option 3: Doctor Login -->
+        <div class="option-card">
+            <div class="option-header option-header-3">
+                <div class="option-icon">
+                    👨‍⚕️
+                </div>
+                <h2 style="font-size: 1.5rem; margin: 0;">Doctor Portal</h2>
+            </div>
+            <div class="option-body">
+                <h3>Doctor Access</h3>
+                <p>Manage your patient queue, view consultation requests, and update patient status. Medical professionals only.</p>
+                <ul style="text-align: left; padding-left: 20px; color: #666; margin-bottom: 20px;">
+                    <li>Patient queue management</li>
+                    <li>Real-time updates</li>
+                    <li>Department view</li>
+                    <li>Consultation tracking</li>
+                </ul>
+                <a href="{{ url_for('doctor_login') }}" class="btn btn-warning-custom">
+                    <i class="bi bi-stethoscope"></i> Doctor Login
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="clinic-info">
+        <div style="margin-bottom: 20px;">
+            <i class="bi bi-info-circle"></i>
+            <h4>View Public Queue</h4>
+            <p style="margin: 10px 0 0 0;">View the current patient queue without registering</p>
+            <a href="{{ url_for('queue') }}" class="btn btn-outline-light btn-sm" style="margin-top: 10px; display: inline-block;">
+                <i class="bi bi-list-task"></i> View Queue
+            </a>
+        </div>
+        <div style="border-top: 1px solid rgba(255,255,255,0.3); padding-top: 15px;">
+            <i class="bi bi-shield-lock"></i>
+            <h4>Administrator Portal</h4>
+            <p style="margin: 10px 0 0 0;">Hospital administration and staff management</p>
+            <a href="{{ url_for('admin_login') }}" class="btn btn-outline-warning btn-sm" style="margin-top: 10px; display: inline-block;">
+                <i class="bi bi-key"></i> Admin Login
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}
