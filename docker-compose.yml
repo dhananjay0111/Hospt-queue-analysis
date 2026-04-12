@@ -1,0 +1,63 @@
+services:
+
+  # ── MySQL database ──────────────────────────────────────────────────
+  db:
+    image: mysql:8.0
+    container_name: hospital_db
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_PASSWORD:-rootpassword}
+      MYSQL_DATABASE: ${DB_NAME:-hospital_queue}
+      MYSQL_USER: ${DB_USER:-hospital_user}
+      MYSQL_PASSWORD: ${DB_PASSWORD:-rootpassword}
+    ports:
+      - "3306:3306"
+    volumes:
+      - db_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root",
+             "-p${DB_PASSWORD:-rootpassword}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+    networks:
+      - hospital_net
+
+  # ── FastAPI application ─────────────────────────────────────────────
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: hospital_web
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      DB_HOST: db
+      DB_PORT: "3306"
+      DB_USER: ${DB_USER:-hospital_user}
+      DB_PASSWORD: ${DB_PASSWORD:-rootpassword}
+      DB_NAME: ${DB_NAME:-hospital_queue}
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - hospital_net
+    volumes:
+      # Mount templates so hot-reload works without rebuilding
+      - ./templates:/app/templates:ro
+      # Firebase service account (server-side token verification)
+      - ./hospital-queue-managemen-5e455-firebase-adminsdk-fbsvc-3ec742a7bd.json:/app/hospital-queue-managemen-5e455-firebase-adminsdk-fbsvc-3ec742a7bd.json:ro
+      # Report file uploads (persist across container restarts)
+      - ./uploads:/app/uploads
+
+volumes:
+  db_data:
+    driver: local
+
+networks:
+  hospital_net:
+    driver: bridge

@@ -8,6 +8,9 @@ __pycache__/
 venv/
 env/
 
+# Environment / secrets (never commit real credentials)
+.env
+
 # Local databases and runtime artifacts
 *.db
 *.sqlite
@@ -30,3 +33,5 @@ desktop.ini
 *.rar
 *.exe
 *.mp4
+hospital-queue-managemen-5e455-firebase-adminsdk-fbsvc-3ec742a7bd.json
+*firebase-adminsdk*.json

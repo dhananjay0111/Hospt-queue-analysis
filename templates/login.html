@@ -308,6 +308,24 @@
 
                     <div class="divider"></div>
 
+                    <!-- Google Sign-In (patients only) -->
+                    <div id="googleSignInSection" style="display:none; text-align:center; margin-bottom:1rem;">
+                        <p class="mb-2" style="color:#555; font-weight:600;">— or sign in with —</p>
+                        <button type="button" id="googleSignInBtn" onclick="signInWithGoogle()"
+                            style="display:inline-flex;align-items:center;gap:10px;background:white;border:2px solid #dadce0;border-radius:12px;padding:11px 20px;font-weight:600;font-size:0.95rem;color:#3c4043;cursor:pointer;transition:all 0.2s;box-shadow:0 2px 8px rgba(0,0,0,0.08);"
+                            onmouseover="this.style.boxShadow='0 4px 16px rgba(0,0,0,0.15)'"
+                            onmouseout="this.style.boxShadow='0 2px 8px rgba(0,0,0,0.08)'">
+                            <svg width="20" height="20" viewBox="0 0 48 48">
+                                <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
+                                <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
+                                <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
+                                <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+                            </svg>
+                            Continue with Google
+                        </button>
+                        <div id="googleSignInMsg" style="margin-top:8px;font-size:13px;"></div>
+                    </div>
+
                     <div class="text-center">
                         <p class="mb-2"><strong>New to the hospital?</strong></p>
                         <a href="{{ url_for('register') }}" class="btn btn-success btn-sm">
@@ -380,6 +398,90 @@ style.textContent = `
     }
 `;
 document.head.appendChild(style);
+</script>
+
+<!-- Firebase SDK v12 (modular ESM via CDN) -->
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/12.12.0/firebase-app.js";
+import { getAuth, GoogleAuthProvider, signInWithPopup } from "https://www.gstatic.com/firebasejs/12.12.0/firebase-auth.js";
+
+const FIREBASE_CONFIG = {
+    apiKey:            "{{ firebase_api_key | default('') }}",
+    authDomain:        "{{ firebase_auth_domain | default('') }}",
+    projectId:         "{{ firebase_project_id | default('') }}",
+    storageBucket:     "hospital-queue-managemen-5e455.firebasestorage.app",
+    messagingSenderId: "557411103529",
+    appId:             "1:557411103529:web:61d40847d6e18dec593d38",
+};
+
+let _auth = null;
+let _provider = null;
+
+function initFirebase() {
+    if (_auth) return true;
+    if (!FIREBASE_CONFIG.apiKey) {
+        document.getElementById('googleSignInMsg').innerHTML =
+            '<span style="color:#c00;">⚠️ Firebase not configured yet. Check .env file.</span>';
+        return false;
+    }
+    const app = initializeApp(FIREBASE_CONFIG);
+    _auth = getAuth(app);
+    _provider = new GoogleAuthProvider();
+    _provider.addScope('email');
+    _provider.addScope('profile');
+    return true;
+}
+
+// Exposed to onclick handler
+window.signInWithGoogle = async function() {
+    const btn = document.getElementById('googleSignInBtn');
+    const msg = document.getElementById('googleSignInMsg');
+    btn.disabled = true;
+    btn.style.opacity = '0.7';
+    msg.innerHTML = '<span style="color:#555;">Connecting to Google…</span>';
+
+    if (!initFirebase()) { btn.disabled = false; btn.style.opacity = '1'; return; }
+
+    try {
+        msg.innerHTML = '<span style="color:#555;">Opening Google sign-in…</span>';
+        const result = await signInWithPopup(_auth, _provider);
+        const idToken = await result.user.getIdToken(true);
+        msg.innerHTML = '<span style="color:#555;">Verifying with server…</span>';
+
+        const fd = new FormData();
+        fd.append('id_token', idToken);
+        const res = await fetch('/auth/google', { method: 'POST', body: fd });
+        const data = await res.json();
+
+        if (data.success) {
+            msg.innerHTML = '<span style="color:green;">✅ Signed in! Redirecting…</span>';
+            window.location.href = data.redirect || '/patient_dashboard';
+        } else {
+            msg.innerHTML = `<span style="color:#c00;">❌ ${data.message}</span>`;
+            btn.disabled = false; btn.style.opacity = '1';
+        }
+    } catch (err) {
+        if (err.code === 'auth/popup-closed-by-user' || err.code === 'auth/cancelled-popup-request') {
+            msg.innerHTML = '<span style="color:#888;">Sign-in cancelled.</span>';
+        } else {
+            msg.innerHTML = `<span style="color:#c00;">❌ ${err.message}</span>`;
+        }
+        btn.disabled = false; btn.style.opacity = '1';
+    }
+};
+
+// Show/hide Google button when user type changes
+(function() {
+    const orig = window.updateForm;
+    window.updateForm = function() {
+        if (orig) orig();
+        const ut = document.getElementById('user_type');
+        if (ut) {
+            document.getElementById('googleSignInSection').style.display =
+                (ut.value === 'patient') ? 'block' : 'none';
+        }
+    };
+})();
 </script>
             </div>
         </div>

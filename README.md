@@ -1,53 +1,101 @@
 # Hospital Patient Queue Management System
 
-A web-based patient queue management system built with Flask (Python backend) and Bootstrap (frontend).
+A web-based patient queue management system built with **FastAPI** (Python backend), **SQLAlchemy + MySQL** (database), and **Bootstrap 5** (frontend).
 
 ## Features
 
-- ✅ Patient Registration with auto-generated token numbers
-- ✅ Real-time queue display with auto-refresh (every 10 seconds)
-- ✅ Doctor/Admin dashboard
-- ✅ Patient status management (Waiting → In Consultation → Completed)
-- ✅ Department-wise token generation
-- ✅ Statistics dashboard
+- Patient registration with auto-generated department tokens
+- Real-time queue display with polling (every 10 seconds)
+- Doctor dashboard — call next patient, update status, add reports
+- Admin dashboard — manage doctors and patient accounts
+- Patient account — register, login, view visit history and reports
+- Department-wise queue management
+- Optional SMS notifications via Twilio
+- Interactive API docs at `/docs` (Swagger UI)
 
 ## Technology Stack
 
-- **Backend**: Flask (Python)
-- **Database**: SQLite
-- **Frontend**: HTML, CSS, Bootstrap 5, JavaScript
-- **Icons**: Bootstrap Icons
+- **Backend**: FastAPI + Uvicorn
+- **Database**: MySQL 8 via SQLAlchemy ORM (PyMySQL driver)
+- **Auth**: Session cookies (Starlette `SessionMiddleware`) + bcrypt passwords
+- **Config**: Pydantic Settings (`.env` file)
+- **Frontend**: Jinja2 templates, Bootstrap 5, Bootstrap Icons
+- **Container**: Docker + Docker Compose
 
-## Installation & Setup
+## Project Structure
 
-### 1. Install Python Dependencies
+```
+hospt-mgmt-sys/
+├── app/
+│   ├── main.py            # FastAPI app, lifespan (DB init + seed)
+│   ├── config.py          # Pydantic Settings
+│   ├── database.py        # SQLAlchemy engine & session
+│   ├── models.py          # ORM models
+│   ├── schemas.py         # Pydantic request/response schemas
+│   ├── dependencies.py    # Auth dependency injection
+│   ├── templates.py       # Jinja2Templates singleton
+│   ├── utils.py           # bcrypt, validators, token generator, SMS
+│   └── routers/
+│       ├── auth.py        # /, /login, /logout, /register, /patient_register
+│       ├── admin.py       # /admin/*
+│       ├── doctor.py      # /dashboard, /next_patient, /complete_patient, ...
+│       ├── patient.py     # /patient_dashboard, /patient_profile, /patient/raise_issue
+│       └── queue.py       # /queue, /api/queue
+├── templates/             # Jinja2 HTML templates
+├── requirements.txt
+├── Dockerfile
+├── docker-compose.yml
+├── .env.example
+└── README.md
+```
+
+## Quick Start (Docker)
+
+```bash
+cp .env.example .env       # fill in SECRET_KEY and DB credentials
+docker compose up --build
+```
+
+- App: http://localhost:8000
+- API docs: http://localhost:8000/docs
+
+## Quick Start (Local)
+
+### 1. Create and activate a virtual environment
+
+```bash
+python -m venv .venv
+source .venv/bin/activate   # Windows: .venv\Scripts\activate
+```
+
+### 2. Install dependencies
 
 ```bash
 pip install -r requirements.txt
 ```
 
-### 2. Run the Application
+### 3. Configure environment
 
 ```bash
-python app.py
+cp .env.example .env
+# Edit .env — set SECRET_KEY, DB_HOST, DB_USER, DB_PASSWORD, DB_NAME
 ```
 
-The application will start on `http://127.0.0.1:5000`
+### 4. Run
 
-### 3. Default Login Credentials
-
-- **Username**: `doctor`
-- **Password**: `doctor123`
-
-## Project Structure
-
+```bash
+uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
 ```
-hospital-queue-system/
-│
-├── app.py                 # Main Flask application
-├── hospital.db            # SQLite database (auto-created)
-├── requirements.txt       # Python dependencies
-├── README.md             # This file
+
+The app will auto-create the MySQL database and tables on first startup.
+
+## Default Credentials
+
+| Role | Email | Password |
+|------|-------|----------|
+| Admin | admin@hospital.com | admin123 |
+
+Admin can add doctor accounts from the Admin Dashboard.
 │
 └── templates/            # HTML templates
     ├── base.html         # Base template with navigation

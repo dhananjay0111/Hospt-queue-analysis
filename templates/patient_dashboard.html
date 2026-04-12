@@ -317,8 +317,13 @@
                                         </td>
                                         <td>
                                             {% if visit.report %}
-                                                <button class="btn btn-sm btn-info" 
-                                                        onclick="showReportModal({{ visit.id }}, '{{ visit.department }}', '{{ visit.visit_date.strftime('%Y-%m-%d %H:%M') if visit.visit_date.__class__.__name__ == 'datetime' else visit.visit_date }}', `{{ visit.report|replace('\n', '\\n')|replace("'", "\\'") }}`)">
+                                                <button class="btn btn-sm btn-info"
+                                                        data-visit-id="{{ visit.id }}"
+                                                        data-department="{{ visit.department | e }}"
+                                                        data-date="{{ visit.visit_date.strftime('%Y-%m-%d %H:%M') if visit.visit_date.__class__.__name__ == 'datetime' else visit.visit_date }}"
+                                                        data-report="{{ visit.report | e }}"
+                                                        data-files="{{ visit.report_files | default('[]') | e }}"
+                                                        onclick="showReportFromBtn(this)">
                                                     <i class="bi bi-eye"></i> View
                                                 </button>
                                             {% else %}
@@ -441,6 +446,11 @@
                 <hr>
                 <h6>Doctor's Report:</h6>
                 <p id="modal-report" style="white-space: pre-wrap;">-</p>
+                <div id="modal-attachments" class="mt-3" style="display:none;">
+                    <hr>
+                    <h6><i class="bi bi-paperclip"></i> Attached Files:</h6>
+                    <div id="modal-files" class="d-flex flex-wrap gap-2"></div>
+                </div>
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
@@ -457,8 +467,20 @@ function printReport() {
     window.print();
 }
 
+// Read data from button's data-* attributes (avoids all JS injection / escaping issues)
+function showReportFromBtn(btn) {
+    const visitId   = btn.getAttribute('data-visit-id');
+    const dept      = btn.getAttribute('data-department');
+    const date      = btn.getAttribute('data-date');
+    const report    = btn.getAttribute('data-report');
+    const filesRaw  = btn.getAttribute('data-files') || '[]';
+    let files = [];
+    try { files = JSON.parse(filesRaw); } catch(e) { files = []; }
+    showReportModal(visitId, dept, date, report, files);
+}
+
 // Dynamic report modal handler - prevents modal re-rendering and multiple instances
-function showReportModal(visitId, department, visitDate, reportText) {
+function showReportModal(visitId, department, visitDate, reportText, filesJson) {
     // Prevent multiple modal instances
     const modalElement = document.getElementById('sharedReportModal');
     const existingModal = bootstrap.Modal.getInstance(modalElement);
@@ -469,6 +491,30 @@ function showReportModal(visitId, department, visitDate, reportText) {
     document.getElementById('modal-department').textContent = department;
     document.getElementById('modal-date').textContent = visitDate;
     document.getElementById('modal-report').textContent = reportText;
+
+    // Render attached files
+    const files = (typeof filesJson === 'string') ? JSON.parse(filesJson || '[]') : (filesJson || []);
+    const attachSection = document.getElementById('modal-attachments');
+    const filesContainer = document.getElementById('modal-files');
+    filesContainer.innerHTML = '';
+    if (files.length > 0) {
+        attachSection.style.display = 'block';
+        files.forEach(function(f) {
+            const url = `/uploads/${visitId}/${f.stored}`;
+            const wrap = document.createElement('div');
+            wrap.className = 'border rounded p-1 text-center';
+            wrap.style.maxWidth = '120px';
+            if (f.stored.match(/\.(png|jpg|jpeg|gif|webp)$/i)) {
+                wrap.innerHTML = `<a href="${url}" target="_blank"><img src="${url}" style="width:90px;height:70px;object-fit:cover;" class="img-thumbnail"></a>`;
+            } else {
+                wrap.innerHTML = `<a href="${url}" target="_blank" class="d-block text-decoration-none"><i class="bi bi-file-pdf text-danger" style="font-size:2rem;"></i></a>`;
+            }
+            wrap.innerHTML += `<div class="small text-truncate mt-1" title="${f.name}">${f.name}</div>`;
+            filesContainer.appendChild(wrap);
+        });
+    } else {
+        attachSection.style.display = 'none';
+    }
     
     const modal = new bootstrap.Modal(modalElement);
     modal.show();

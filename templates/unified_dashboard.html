@@ -390,15 +390,15 @@
                     <div class="stats-grid">
                         <div class="stat-card">
                             <h3>Waiting</h3>
-                            <div class="number">0</div>
+                            <div class="number">{{ total_waiting | default(0) }}</div>
                         </div>
                         <div class="stat-card">
                             <h3>In Consultation</h3>
-                            <div class="number">0</div>
+                            <div class="number">{{ in_consultation | default(0) }}</div>
                         </div>
                         <div class="stat-card">
                             <h3>Completed</h3>
-                            <div class="number">0</div>
+                            <div class="number">{{ total_completed | default(0) }}</div>
                         </div>
                     </div>
                     <div class="user-info">
@@ -572,6 +572,54 @@
                     <div class="dashboard-header">
                         <h2>👨‍⚕️ Manage Doctors</h2>
                     </div>
+
+                    <!-- Add Doctor Form -->
+                    <div class="card mb-4" style="padding:1.5rem; border-radius:10px; background:#f8f9fa; border:1px solid #dee2e6;">
+                        <h5 style="margin-bottom:1rem;">➕ Add New Doctor</h5>
+                        <form id="addDoctorForm">
+                            <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:1rem;">
+                                <div>
+                                    <label class="form-label">Full Name *</label>
+                                    <input type="text" class="form-control" name="full_name" placeholder="Dr. John Smith" required>
+                                </div>
+                                <div>
+                                    <label class="form-label">Username (for login)</label>
+                                    <input type="text" class="form-control" name="username" placeholder="e.g. doctor_cardio">
+                                </div>
+                                <div>
+                                    <label class="form-label">Email *</label>
+                                    <input type="email" class="form-control" name="email" placeholder="doctor@hospital.com" required>
+                                </div>
+                                <div>
+                                    <label class="form-label">Password *</label>
+                                    <input type="password" class="form-control" name="password" placeholder="Min. 6 characters" required>
+                                </div>
+                                <div>
+                                    <label class="form-label">Department *</label>
+                                    <select class="form-control" name="department" required>
+                                        <option value="">Select Department</option>
+                                        <option value="Cardiology">Cardiology</option>
+                                        <option value="Neurology">Neurology</option>
+                                        <option value="Orthopedic">Orthopedic</option>
+                                        <option value="Pediatrics">Pediatrics</option>
+                                        <option value="Dermatology">Dermatology</option>
+                                        <option value="General">General Practice</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="form-label">Specialization</label>
+                                    <input type="text" class="form-control" name="specialization" placeholder="e.g. Heart Surgery">
+                                </div>
+                                <div>
+                                    <label class="form-label">Phone Number</label>
+                                    <input type="tel" class="form-control" name="phone_number" placeholder="555-123-4567">
+                                </div>
+                            </div>
+                            <div id="addDoctorMsg" style="margin-top:0.75rem;"></div>
+                            <button type="submit" class="btn btn-primary mt-3">Add Doctor</button>
+                        </form>
+                    </div>
+
                     <div class="table-wrap">
                         <table class="table table-striped table-hover mb-0">
                             <thead>
@@ -706,7 +754,7 @@
         function startQueuePolling() {
             if (_queuePollHandle) return;
             fetchDoctorQueue(); // Initial fetch immediately
-            _queuePollHandle = setInterval(fetchDoctorQueue, 3000); // Poll every 3 seconds
+            _queuePollHandle = setInterval(fetchDoctorQueue, 5000); // Poll every 5 seconds
         }
         function stopQueuePolling() {
             if (_queuePollHandle) {
@@ -894,21 +942,14 @@
             }
         });
 
-        // Auto-load queue when doctor-patients section is shown
+        // For doctor users: fetch stats immediately on load and keep polling
         document.addEventListener('DOMContentLoaded', function() {
-            // If doctor view active by default, fetch
-            if (document.getElementById('doctor-patients') && document.getElementById('doctor-patients').classList.contains('active')) {
+            if (document.getElementById('doctor-dashboard')) {
+                // Fetch once immediately to sync counts with live DB
                 fetchDoctorQueue();
+                // Keep polling every 5 s so dashboard overview stays current
+                startQueuePolling();
             }
-            // Also fetch when navigating to patients tab
-            document.querySelectorAll('.sidebar-menu a').forEach(link => {
-                link.addEventListener('click', function(e) {
-                    const target = e.target?.textContent || '';
-                    if (e.target && e.target.getAttribute('onclick') && e.target.getAttribute('onclick').includes("doctor-patients")) {
-                        setTimeout(fetchDoctorQueue, 200);
-                    }
-                });
-            });
         });
 
         // Prevent polling interference with patient modals
@@ -941,6 +982,31 @@
                 }
             }
         });
+
+        // ── Add Doctor form ──────────────────────────────────────
+        const addDoctorForm = document.getElementById('addDoctorForm');
+        if (addDoctorForm) {
+            addDoctorForm.addEventListener('submit', async function(e) {
+                e.preventDefault();
+                const msgEl = document.getElementById('addDoctorMsg');
+                msgEl.innerHTML = '<span style="color:#888;">Adding doctor…</span>';
+                const data = new URLSearchParams(new FormData(this));
+                try {
+                    const res = await fetch('/admin/add_doctor', { method: 'POST', body: data });
+                    const json = await res.json();
+                    if (json.success) {
+                        msgEl.innerHTML = '<span style="color:green;">✅ ' + json.message + '</span>';
+                        addDoctorForm.reset();
+                        // Refresh page to update doctor list
+                        setTimeout(() => location.reload(), 1200);
+                    } else {
+                        msgEl.innerHTML = '<span style="color:red;">❌ ' + json.message + '</span>';
+                    }
+                } catch(err) {
+                    msgEl.innerHTML = '<span style="color:red;">❌ Network error. Try again.</span>';
+                }
+            });
+        }
     </script>
 </body>
 </html>

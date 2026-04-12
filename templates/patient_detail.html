@@ -72,11 +72,51 @@
                         </div>
                     {% endif %}
 
-                    <form method="POST" id="reportForm" class="mt-4">
+                    <form method="POST" id="reportForm" class="mt-4" enctype="multipart/form-data">
                         <div class="mb-3">
                             <label for="report" class="form-label">Add/Update Medical Report:</label>
                             <textarea class="form-control" id="report" name="report" rows="6" placeholder="Enter diagnosis, observations, treatment recommendations, medications prescribed, etc.">{% if patient.report %}{{ patient.report }}{% endif %}</textarea>
                         </div>
+
+                        <!-- Existing attachments -->
+                        {% set files = patient.report_files | default('[]') | fromjson %}
+                        {% if files %}
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold"><i class="bi bi-paperclip"></i> Attached Files</label>
+                            <div class="d-flex flex-wrap gap-2">
+                                {% for f in files %}
+                                <div class="border rounded p-2 text-center" style="max-width:120px;">
+                                    {% if f.stored.endswith('.pdf') %}
+                                        <a href="/uploads/{{ patient.id }}/{{ f.stored }}" target="_blank" class="d-block text-decoration-none">
+                                            <i class="bi bi-file-pdf text-danger" style="font-size:2rem;"></i>
+                                            <div class="small text-truncate" title="{{ f.name }}">{{ f.name }}</div>
+                                        </a>
+                                    {% else %}
+                                        <a href="/uploads/{{ patient.id }}/{{ f.stored }}" target="_blank" class="d-block">
+                                            <img src="/uploads/{{ patient.id }}/{{ f.stored }}"
+                                                 alt="{{ f.name }}" class="img-thumbnail"
+                                                 style="width:90px;height:70px;object-fit:cover;">
+                                            <div class="small text-truncate mt-1" title="{{ f.name }}">{{ f.name }}</div>
+                                        </a>
+                                    {% endif %}
+                                </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                        {% endif %}
+
+                        <!-- Upload new files -->
+                        <div class="mb-3">
+                            <label for="report_attachments" class="form-label">
+                                <i class="bi bi-cloud-upload"></i> Attach Report Images / Files
+                                <span class="text-muted small">(PNG, JPG, GIF, WEBP, PDF — max 10 MB each)</span>
+                            </label>
+                            <input type="file" class="form-control" id="report_attachments"
+                                   name="report_attachments" multiple
+                                   accept="image/png,image/jpeg,image/gif,image/webp,application/pdf">
+                            <div id="filePreview" class="d-flex flex-wrap gap-2 mt-2"></div>
+                        </div>
+
                         <button type="submit" class="btn btn-success">
                             <i class="bi bi-check-circle"></i> Save Report
                         </button>
@@ -142,9 +182,38 @@
 
 <script>
 function editReport() {
-    // Show the form if it's hidden
     document.getElementById('reportForm').scrollIntoView({ behavior: 'smooth' });
     document.getElementById('report').focus();
 }
+
+// Live preview of selected files before upload
+document.getElementById('report_attachments').addEventListener('change', function() {
+    const preview = document.getElementById('filePreview');
+    preview.innerHTML = '';
+    Array.from(this.files).forEach(function(file) {
+        const wrap = document.createElement('div');
+        wrap.className = 'border rounded p-1 text-center';
+        wrap.style.maxWidth = '110px';
+        if (file.type.startsWith('image/')) {
+            const img = document.createElement('img');
+            img.className = 'img-thumbnail';
+            img.style = 'width:90px;height:70px;object-fit:cover;';
+            img.src = URL.createObjectURL(file);
+            img.onload = () => URL.revokeObjectURL(img.src);
+            wrap.appendChild(img);
+        } else {
+            const icon = document.createElement('i');
+            icon.className = 'bi bi-file-pdf text-danger';
+            icon.style.fontSize = '2rem';
+            wrap.appendChild(icon);
+        }
+        const label = document.createElement('div');
+        label.className = 'small text-truncate mt-1';
+        label.title = file.name;
+        label.textContent = file.name;
+        wrap.appendChild(label);
+        preview.appendChild(wrap);
+    });
+});
 </script>
 {% endblock %}
