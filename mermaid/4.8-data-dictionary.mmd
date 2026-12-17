@@ -1,0 +1,62 @@
+%%{init: {'theme':'base','themeVariables': {'background':'#ffffff','primaryColor':'#ffffff','secondaryColor':'#ffffff','tertiaryColor':'#ffffff','primaryTextColor':'#000000','primaryBorderColor':'#000000','lineColor':'#000000','mainBkg':'#ffffff','secondBkg':'#ffffff','tertiaryBkg':'#ffffff','clusterBkg':'#ffffff','clusterBorder':'#000000','defaultLinkColor':'#000000','titleColor':'#000000'}}}%%
+classDiagram
+    class patient_accounts {
+        +id : int PK
+        +email : varchar(100) UNIQUE
+        +password_hash : varchar(255)
+        +full_name : varchar(100)
+        +phone_number : varchar(20)
+        +created_at : datetime
+        +updated_at : datetime
+    }
+
+    class doctors {
+        +id : int PK
+        +username : varchar(50) UNIQUE
+        +email : varchar(100) UNIQUE
+        +password_hash : varchar(255)
+        +full_name : varchar(100)
+        +department : varchar(50)
+        +phone_number : varchar(20)
+        +specialization : varchar(100)
+        +created_at : datetime
+        +updated_at : datetime
+    }
+
+    class admins {
+        +id : int PK
+        +email : varchar(100) UNIQUE
+        +password_hash : varchar(255)
+        +full_name : varchar(100)
+        +created_at : datetime
+    }
+
+    class patients {
+        +id : int PK
+        +token_no : varchar(20)
+        +name : varchar(100)
+        +department : varchar(50)
+        +symptoms : text
+        +status : varchar(20)
+        +time_in : datetime
+        +time_out : datetime NULL
+        +report : text NULL
+        +report_date : datetime NULL
+        +report_files : text NULL
+        +patient_account_id : int FK NULL
+    }
+
+    class patient_history {
+        +id : int PK
+        +patient_id : int FK NULL
+        +patient_token : varchar(20)
+        +department : varchar(50)
+        +symptoms : text
+        +report : text
+        +visit_date : datetime
+        +status : varchar(20)
+        +report_files : text NULL
+    }
+
+    patient_accounts "1" --> "0..*" patients : patient_account_id
+    patient_accounts "1" --> "0..*" patient_history : patient_id

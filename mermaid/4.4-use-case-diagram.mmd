@@ -1,0 +1,36 @@
+%%{init: {'theme':'base','themeVariables': {'background':'#ffffff','primaryColor':'#ffffff','secondaryColor':'#ffffff','tertiaryColor':'#ffffff','primaryTextColor':'#000000','primaryBorderColor':'#000000','lineColor':'#000000','mainBkg':'#ffffff','secondBkg':'#ffffff','tertiaryBkg':'#ffffff','clusterBkg':'#ffffff','clusterBorder':'#000000','defaultLinkColor':'#000000','titleColor':'#000000'}}}%%
+flowchart LR
+    patient[Actor: Patient]
+    doctor[Actor: Doctor]
+    admin[Actor: Admin]
+
+    subgraph system[Hospital Queue Management System]
+        uc1((Register Patient Account))
+        uc2((Login and Logout))
+        uc3((Raise Consultation Issue))
+        uc4((View Queue and Visit History))
+        uc5((Call Next Patient))
+        uc6((Complete Consultation))
+        uc7((Write Report and Upload Files))
+        uc8((Manage Doctors))
+        uc9((Manage Users))
+        uc10((Update Appointment Status))
+    end
+
+    patient --> uc1
+    patient --> uc2
+    patient --> uc3
+    patient --> uc4
+
+    doctor --> uc2
+    doctor --> uc5
+    doctor --> uc6
+    doctor --> uc7
+
+    admin --> uc2
+    admin --> uc8
+    admin --> uc9
+    admin --> uc10
+
+    uc6 -.includes.-> uc7
+    uc3 -.includes.-> uc4

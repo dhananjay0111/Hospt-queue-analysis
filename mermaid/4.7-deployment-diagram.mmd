@@ -1,0 +1,40 @@
+%%{init: {'theme':'base','themeVariables': {'background':'#ffffff','primaryColor':'#ffffff','secondaryColor':'#ffffff','tertiaryColor':'#ffffff','primaryTextColor':'#000000','primaryBorderColor':'#000000','lineColor':'#000000','mainBkg':'#ffffff','secondBkg':'#ffffff','tertiaryBkg':'#ffffff','clusterBkg':'#ffffff','clusterBorder':'#000000','defaultLinkColor':'#000000','titleColor':'#000000'}}}%%
+flowchart TB
+    subgraph client[Client Layer]
+        browser[Web Browser<br/>Patient / Doctor / Admin]
+    end
+
+    subgraph app[Application Layer]
+        fastapi[FastAPI App<br/>Uvicorn<br/>SessionMiddleware]
+        templates[Jinja2 Templates]
+        staticfiles[Static and Upload Routes]
+    end
+
+    subgraph data[Data Layer]
+        mysql[(MySQL 8 Database)]
+        uploads[(Uploads Volume)]
+    end
+
+    subgraph external[External Services]
+        firebase[Firebase Auth]
+        smtp[SMTP Server]
+        twilio[Twilio API Optional]
+    end
+
+    browser -->|HTTP 8000| fastapi
+    fastapi --> templates
+    fastapi --> staticfiles
+    fastapi -->|SQLAlchemy + PyMySQL| mysql
+    staticfiles --> uploads
+    fastapi -->|ID Token Verification| firebase
+    fastapi -->|Email Notifications| smtp
+    fastapi -->|SMS Notifications Optional| twilio
+
+    subgraph containers[Docker Compose Runtime]
+        webc[web container]
+        dbc[db container]
+    end
+
+    webc -.hosts.-> fastapi
+    dbc -.hosts.-> mysql
+    webc -->|depends_on healthcheck| dbc

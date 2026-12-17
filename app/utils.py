@@ -133,14 +133,11 @@ def send_report_email(
     """
     Send a medical report to the patient's email via SMTP.
     report_files: list of dicts with 'path' and 'original_name' keys.
-    Falls back to console log when SMTP credentials are not configured.
+    Returns False when SMTP is not configured or delivery fails.
     """
     if not smtp_user or not smtp_password:
-        print(
-            f"[EMAIL-STUB] To {to_email}: Report for {patient_name} "
-            f"(Token: {token_no}) — {report[:80]}"
-        )
-        return True
+        print("[EMAIL-ERROR] SMTP_USER and SMTP_PASSWORD are required; report email was not sent.")
+        return False
 
     import smtplib
     import os
@@ -196,7 +193,8 @@ def send_report_email(
             file_path = file_info.get("path", "")
             original_name = file_info.get("original_name", os.path.basename(file_path))
             if not file_path or not os.path.exists(file_path):
-                continue
+                print("[EMAIL-ERROR] A report attachment is missing; email was not sent.")
+                return False
             mime_type, _ = mimetypes.guess_type(file_path)
             main_type, sub_type = (mime_type or "application/octet-stream").split("/", 1)
             with open(file_path, "rb") as f:
@@ -210,12 +208,15 @@ def send_report_email(
             server.ehlo()
             server.starttls()
             server.login(smtp_user, smtp_password)
-            server.sendmail(smtp_user, to_email, msg.as_string())
+            refused = server.sendmail(smtp_user, to_email, msg.as_string())
+            if refused:
+                print("[EMAIL-ERROR] SMTP server refused the patient's address.")
+                return False
 
-        print(f"[EMAIL] Report sent to {to_email} for token {token_no}")
+        print("[EMAIL] Medical report email sent successfully.")
         return True
     except Exception as exc:
-        print(f"[EMAIL-ERROR] Failed to send to {to_email}: {exc}")
+        print(f"[EMAIL-ERROR] Report email delivery failed ({type(exc).__name__}).")
         return False
 
 

@@ -1,37 +1,22 @@
-# Python cache and bytecode
-__pycache__/
-*.py[cod]
-*$py.class
-
-# Virtual environments
-.venv/
-venv/
-env/
-
-# Environment / secrets (never commit real credentials)
+# Environment secrets
 .env
+.env.*
+!.env.example
 
-# Local databases and runtime artifacts
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# Patient uploads and private files
+uploads/
+
+# Database
 *.db
-*.sqlite
 *.sqlite3
-*.sql
-*.log
 
-# Build / distribution folders
-build/
-dist/
-.dist/
+# IDE
+.vscode/
 
-# OS/editor junk
-.DS_Store
-Thumbs.db
-desktop.ini
-
-# Optional large/binary files that should not go to Git
-*.zip
-*.rar
-*.exe
-*.mp4
-hospital-queue-managemen-5e455-firebase-adminsdk-fbsvc-3ec742a7bd.json
+# Firebase private credentials
 *firebase-adminsdk*.json

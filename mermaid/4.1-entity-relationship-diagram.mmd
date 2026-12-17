@@ -1,0 +1,57 @@
+%%{init: {'theme':'base','themeVariables': {'background':'#ffffff','primaryColor':'#ffffff','secondaryColor':'#ffffff','tertiaryColor':'#ffffff','primaryTextColor':'#000000','primaryBorderColor':'#000000','lineColor':'#000000','mainBkg':'#ffffff','secondBkg':'#ffffff','tertiaryBkg':'#ffffff','clusterBkg':'#ffffff','clusterBorder':'#000000','defaultLinkColor':'#000000','titleColor':'#000000'}}}%%
+erDiagram
+    PATIENT_ACCOUNTS ||--o{ PATIENTS : has_visits
+    PATIENT_ACCOUNTS ||--o{ PATIENT_HISTORY : has_history
+    DOCTORS {
+        int id PK
+        string username
+        string email UK
+        string password_hash
+        string full_name
+        string department
+        string phone_number
+        string specialization
+        datetime created_at
+        datetime updated_at
+    }
+    ADMINS {
+        int id PK
+        string email UK
+        string password_hash
+        string full_name
+        datetime created_at
+    }
+    PATIENT_ACCOUNTS {
+        int id PK
+        string email UK
+        string password_hash
+        string full_name
+        string phone_number
+        datetime created_at
+        datetime updated_at
+    }
+    PATIENTS {
+        int id PK
+        string token_no
+        string name
+        string department
+        text symptoms
+        string status
+        datetime time_in
+        datetime time_out
+        text report
+        datetime report_date
+        text report_files
+        int patient_account_id FK
+    }
+    PATIENT_HISTORY {
+        int id PK
+        int patient_id FK
+        string patient_token
+        string department
+        text symptoms
+        text report
+        datetime visit_date
+        string status
+        text report_files
+    }

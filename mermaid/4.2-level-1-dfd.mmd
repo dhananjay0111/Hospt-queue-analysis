@@ -1,0 +1,66 @@
+%%{init: {'theme':'base','themeVariables': {'background':'#ffffff','primaryColor':'#ffffff','secondaryColor':'#ffffff','tertiaryColor':'#ffffff','primaryTextColor':'#000000','primaryBorderColor':'#000000','lineColor':'#000000','mainBkg':'#ffffff','secondBkg':'#ffffff','tertiaryBkg':'#ffffff','clusterBkg':'#ffffff','clusterBorder':'#000000','defaultLinkColor':'#000000','titleColor':'#000000'}}}%%
+flowchart TB
+    ext_patient[Patient User]
+    ext_doctor[Doctor User]
+    ext_admin[Admin User]
+
+    subgraph auth[1.0 Authentication]
+        p11((1.1 Login Validation))
+        p12((1.2 Session Creation))
+    end
+
+    subgraph queue[2.0 Queue Operations]
+        p21((2.1 Register Visit and Token))
+        p22((2.2 Fetch Queue API))
+        p23((2.3 Next Patient and Completion))
+    end
+
+    subgraph report[3.0 Report Operations]
+        p31((3.1 Save Consultation Report))
+        p32((3.2 Persist Patient History))
+    end
+
+    subgraph admin_ops[4.0 Administration]
+        p41((4.1 Add or Delete Doctor))
+        p42((4.2 Manage Users and Appointment Status))
+    end
+
+    d_accounts[(patient_accounts)]
+    d_patients[(patients)]
+    d_doctors[(doctors)]
+    d_admins[(admins)]
+    d_history[(patient_history)]
+    d_uploads[(uploads)]
+
+    ext_patient --> p11
+    ext_doctor --> p11
+    ext_admin --> p11
+
+    p11 --> p12
+    p11 <--> d_accounts
+    p11 <--> d_doctors
+    p11 <--> d_admins
+
+    ext_patient --> p21
+    p21 <--> d_patients
+    p21 <--> d_accounts
+
+    ext_patient --> p22
+    ext_doctor --> p22
+    p22 <--> d_patients
+
+    ext_doctor --> p23
+    p23 <--> d_patients
+
+    ext_doctor --> p31
+    p31 <--> d_patients
+    p31 <--> d_uploads
+
+    p31 --> p32
+    p32 <--> d_history
+
+    ext_admin --> p41
+    ext_admin --> p42
+    p41 <--> d_doctors
+    p42 <--> d_accounts
+    p42 <--> d_patients

@@ -1,0 +1,19 @@
+%%{init: {'theme':'base','themeVariables': {'background':'#ffffff','primaryColor':'#ffffff','secondaryColor':'#ffffff','tertiaryColor':'#ffffff','primaryTextColor':'#000000','primaryBorderColor':'#000000','lineColor':'#000000','mainBkg':'#ffffff','secondBkg':'#ffffff','tertiaryBkg':'#ffffff','clusterBkg':'#ffffff','clusterBorder':'#000000','defaultLinkColor':'#000000','titleColor':'#000000'}}}%%
+flowchart TD
+    A([Doctor Opens Login]) --> B{Credentials Valid?}
+    B -- No --> C[Show Login Error]
+    C --> A
+    B -- Yes --> D[Open Doctor Dashboard]
+    D --> E[View Department Queue]
+    E --> F{Call Next Patient?}
+    F -- Yes --> G[Set Patient Status to In Consultation]
+    G --> H[Consult Patient]
+    H --> I{Add Report?}
+    I -- Yes --> J[Enter Report and Upload Files]
+    J --> K[Save Report and Update History]
+    I -- No --> L[Skip Report]
+    K --> M[Mark Patient Completed]
+    L --> M
+    M --> N[Queue Updates Reflected]
+    N --> E
+    F -- No --> O([End Session])

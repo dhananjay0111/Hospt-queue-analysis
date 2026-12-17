@@ -1,0 +1,23 @@
+%%{init: {'theme':'base','themeVariables': {'background':'#ffffff','primaryColor':'#ffffff','secondaryColor':'#ffffff','tertiaryColor':'#ffffff','primaryTextColor':'#000000','primaryBorderColor':'#000000','lineColor':'#000000','mainBkg':'#ffffff','secondBkg':'#ffffff','tertiaryBkg':'#ffffff','clusterBkg':'#ffffff','clusterBorder':'#000000','defaultLinkColor':'#000000','titleColor':'#000000'}}}%%
+flowchart TD
+    A([Patient Opens Login or Register]) --> B{Has Account?}
+    B -- No --> C[Register Patient Account]
+    C --> D[Validate Input]
+    D --> E{Valid Data?}
+    E -- No --> C
+    E -- Yes --> F[Account Created]
+    F --> G[Login]
+    B -- Yes --> G
+
+    G --> H{Credentials Valid?}
+    H -- No --> I[Show Login Error]
+    I --> G
+    H -- Yes --> J[Open Patient Dashboard]
+    J --> K[Raise Consultation Issue]
+    K --> L[Generate Department Token]
+    L --> M[Save Visit with Waiting Status]
+    M --> N[View Queue and Position]
+    N --> O{Consultation Completed?}
+    O -- No --> N
+    O -- Yes --> P[View Report and Visit History]
+    P --> Q([Logout])

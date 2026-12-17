@@ -1,0 +1,29 @@
+%%{init: {'theme':'base','themeVariables': {'background':'#ffffff','primaryColor':'#ffffff','secondaryColor':'#ffffff','tertiaryColor':'#ffffff','primaryTextColor':'#000000','primaryBorderColor':'#000000','lineColor':'#000000','mainBkg':'#ffffff','secondBkg':'#ffffff','tertiaryBkg':'#ffffff','clusterBkg':'#ffffff','clusterBorder':'#000000','defaultLinkColor':'#000000','titleColor':'#000000'}}}%%
+flowchart TD
+    A([Admin Opens Admin Login]) --> B{Credentials Valid?}
+    B -- No --> C[Show Invalid Credentials]
+    C --> A
+    B -- Yes --> D[Open Admin Dashboard]
+    D --> E{Choose Action}
+
+    E --> F[Add Doctor]
+    F --> G[Validate Details]
+    G --> H{Valid and Unique?}
+    H -- No --> I[Return Validation Error]
+    I --> D
+    H -- Yes --> J[Create Doctor Record]
+    J --> D
+
+    E --> K[Delete Doctor]
+    K --> L[Remove Doctor Record]
+    L --> D
+
+    E --> M[Delete User]
+    M --> N[Remove Patient Account]
+    N --> D
+
+    E --> O[Update Appointment Status]
+    O --> P[Save New Status]
+    P --> D
+
+    E --> Q([Logout])

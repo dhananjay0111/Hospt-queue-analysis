@@ -1,0 +1,48 @@
+%%{init: {'theme':'base','themeVariables': {'background':'#ffffff','primaryColor':'#ffffff','secondaryColor':'#ffffff','tertiaryColor':'#ffffff','primaryTextColor':'#000000','primaryBorderColor':'#000000','lineColor':'#000000','mainBkg':'#ffffff','secondBkg':'#ffffff','tertiaryBkg':'#ffffff','clusterBkg':'#ffffff','clusterBorder':'#000000','defaultLinkColor':'#000000','titleColor':'#000000','actorBkg':'#ffffff','actorBorder':'#000000','actorTextColor':'#000000','labelBoxBkgColor':'#ffffff','labelBoxBorderColor':'#000000','labelTextColor':'#000000','loopTextColor':'#000000','noteBkgColor':'#ffffff','noteBorderColor':'#000000','noteTextColor':'#000000','sequenceNumberColor':'#000000'}}}%%
+sequenceDiagram
+    autonumber
+    actor Patient
+    participant UI as Web UI
+    participant Auth as Auth Router
+    participant PatientR as Patient Router
+    participant DoctorR as Doctor Router
+    participant QueueR as Queue Router
+    participant DB as MySQL
+    participant FS as Upload Storage
+
+    Patient->>UI: Login and open dashboard
+    UI->>Auth: POST /login
+    Auth->>DB: Validate patient account
+    DB-->>Auth: Account found
+    Auth-->>UI: Session created
+
+    Patient->>UI: Raise issue (department, symptoms)
+    UI->>PatientR: POST /patient/raise_issue
+    PatientR->>DB: Generate token and insert patient row
+    DB-->>PatientR: Insert success
+    PatientR-->>UI: Token response
+
+    loop Auto-refresh queue
+        UI->>QueueR: GET /api/queue
+        QueueR->>DB: Read queue ordered by status and time
+        DB-->>QueueR: Queue list
+        QueueR-->>UI: JSON queue data
+    end
+
+    UI->>DoctorR: POST /next_patient
+    DoctorR->>DB: Set earliest waiting patient to In Consultation
+    DB-->>DoctorR: Update success
+    DoctorR-->>UI: Redirect to dashboard
+
+    UI->>DoctorR: POST /patient_detail/{id} with report files
+    DoctorR->>FS: Save uploaded files
+    DoctorR->>DB: Update patient report and report_files
+    DoctorR->>DB: Upsert patient_history
+    DB-->>DoctorR: Commit success
+    DoctorR-->>UI: Report saved confirmation
+
+    UI->>DoctorR: POST /complete_patient/{id}
+    DoctorR->>DB: Set status Completed and time_out
+    DoctorR->>DB: Write patient_history
+    DB-->>DoctorR: Commit success
+    DoctorR-->>UI: Consultation completed

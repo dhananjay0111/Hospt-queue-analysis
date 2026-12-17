@@ -39,6 +39,7 @@ services:
       DB_USER: ${DB_USER:-hospital_user}
       DB_PASSWORD: ${DB_PASSWORD:-rootpassword}
       DB_NAME: ${DB_NAME:-hospital_queue}
+      FIREBASE_SERVICE_ACCOUNT_JSON: /app/hospital-queue-managemen-5e455-firebase-adminsdk-fbsvc-3ec742a7bd.json
     ports:
       - "8000:8000"
     depends_on:

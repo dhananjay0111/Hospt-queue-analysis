@@ -285,9 +285,15 @@ async def patient_detail_post(
     _record_history(db, patient, now)
 
     # ── Email report to patient ─────────────────────────────────────
-    _email_report(db, patient, doctor)
-
-    flash(request, "success", "Report saved successfully")
+    email_sent = _email_report(db, patient, doctor)
+    if email_sent:
+        flash(request, "success", "Report saved and emailed to the patient's registered email.")
+    else:
+        flash(
+            request,
+            "warning",
+            "Report saved, but email was not sent. Check the patient's email and SMTP settings.",
+        )
     return templates.TemplateResponse(
         "patient_detail.html",
         {"request": request, "patient": patient, "flash_messages": get_flash(request)},
@@ -310,35 +316,43 @@ def _patient_dict(p: Patient) -> dict:
     }
 
 
-def _email_report(db: Session, patient: Patient, doctor: Doctor) -> None:
+def _email_report(db: Session, patient: Patient, doctor: Doctor) -> bool:
     """Send the doctor's report to the patient's registered email (if any)."""
     import json as _json
     from app.config import get_settings
     account_id = _resolve_patient_account_id(db, patient)
     if not account_id:
-        return
+        print("[EMAIL-ERROR] No patient account is linked to this visit.")
+        return False
     account = db.get(PatientAccount, account_id)
     if not account or not account.email:
-        return
+        print("[EMAIL-ERROR] The linked patient account has no email address.")
+        return False
     settings = get_settings()
 
     # Parse stored file metadata into list of {path, original_name}
     report_files = []
-    if patient.report_files:
-        try:
-            patient_dir = os.path.join(UPLOADS_DIR, str(patient.id))
-            for f in _json.loads(patient.report_files):
-                stored = f.get("stored", "")
-                if not stored:
-                    continue
-                report_files.append({
-                    "path": os.path.join(patient_dir, stored),
-                    "original_name": f.get("name", stored),
-                })
-        except Exception:
-            pass
+    try:
+        stored_files = _json.loads(patient.report_files or "[]")
+    except _json.JSONDecodeError:
+        print("[EMAIL-ERROR] Stored report attachment metadata is invalid.")
+        return False
+    if not isinstance(stored_files, list):
+        print("[EMAIL-ERROR] Stored report attachment metadata is invalid.")
+        return False
 
-    send_report_email(
+    patient_dir = os.path.join(UPLOADS_DIR, str(patient.id))
+    for file_info in stored_files:
+        if not isinstance(file_info, dict) or not file_info.get("stored"):
+            print("[EMAIL-ERROR] Stored report attachment metadata is invalid.")
+            return False
+        stored = file_info["stored"]
+        report_files.append({
+            "path": os.path.join(patient_dir, stored),
+            "original_name": file_info.get("name", stored),
+        })
+
+    return send_report_email(
         to_email=account.email,
         patient_name=account.full_name,
         token_no=patient.token_no,

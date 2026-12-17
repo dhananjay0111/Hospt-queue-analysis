@@ -24,7 +24,9 @@ class Settings(BaseSettings):
     firebase_api_key: str = ""
     firebase_auth_domain: str = ""
     firebase_project_id: str = ""
-    firebase_service_account_json: str = "firebase-service-account.json"
+    firebase_service_account_json: str = (
+        "hospital-queue-managemen-5e455-firebase-adminsdk-fbsvc-3ec742a7bd.json"
+    )
 
     # Email / SMTP
     smtp_host: str = "smtp.gmail.com"

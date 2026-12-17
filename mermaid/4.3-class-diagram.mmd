@@ -1,0 +1,112 @@
+%%{init: {'theme':'base','themeVariables': {'background':'#ffffff','primaryColor':'#ffffff','secondaryColor':'#ffffff','tertiaryColor':'#ffffff','primaryTextColor':'#000000','primaryBorderColor':'#000000','lineColor':'#000000','mainBkg':'#ffffff','secondBkg':'#ffffff','tertiaryBkg':'#ffffff','clusterBkg':'#ffffff','clusterBorder':'#000000','defaultLinkColor':'#000000','titleColor':'#000000'}}}%%
+classDiagram
+    class Settings {
+        +app_name: str
+        +secret_key: str
+        +database_url: str
+    }
+
+    class PatientAccount {
+        +id: int
+        +email: str
+        +password_hash: str
+        +full_name: str
+        +phone_number: str
+        +created_at: datetime
+        +updated_at: datetime
+    }
+
+    class Patient {
+        +id: int
+        +token_no: str
+        +name: str
+        +department: str
+        +symptoms: str
+        +status: str
+        +time_in: datetime
+        +time_out: datetime
+        +report: str
+        +report_files: str
+        +patient_account_id: int
+    }
+
+    class PatientHistory {
+        +id: int
+        +patient_id: int
+        +patient_token: str
+        +department: str
+        +symptoms: str
+        +report: str
+        +visit_date: datetime
+        +status: str
+        +report_files: str
+    }
+
+    class Doctor {
+        +id: int
+        +username: str
+        +email: str
+        +password_hash: str
+        +full_name: str
+        +department: str
+        +specialization: str
+    }
+
+    class Admin {
+        +id: int
+        +email: str
+        +password_hash: str
+        +full_name: str
+    }
+
+    class AuthRouter {
+        +login()
+        +logout()
+        +patient_register()
+        +google_signin()
+    }
+
+    class DoctorRouter {
+        +doctor_dashboard()
+        +next_patient()
+        +complete_patient()
+        +patient_detail_post()
+    }
+
+    class PatientRouter {
+        +patient_dashboard()
+        +patient_profile()
+        +patient_raise_issue()
+    }
+
+    class AdminRouter {
+        +admin_login()
+        +admin_dashboard()
+        +add_doctor()
+        +delete_doctor()
+    }
+
+    class QueueRouter {
+        +queue_page()
+        +api_queue()
+    }
+
+    PatientAccount "1" --> "0..*" Patient : owns_visits
+    PatientAccount "1" --> "0..*" PatientHistory : owns_history
+
+    AuthRouter ..> PatientAccount : authenticates
+    AuthRouter ..> Doctor : authenticates
+    AuthRouter ..> Admin : authenticates
+
+    DoctorRouter ..> Patient : manages
+    DoctorRouter ..> PatientHistory : records
+    DoctorRouter ..> Doctor : uses_context
+
+    PatientRouter ..> Patient : creates_visit
+    PatientRouter ..> PatientHistory : reads
+
+    AdminRouter ..> Doctor : manages
+    AdminRouter ..> PatientAccount : manages
+    AdminRouter ..> Patient : updates_status
+
+    QueueRouter ..> Patient : reads_queue
